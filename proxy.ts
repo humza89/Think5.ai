@@ -58,6 +58,7 @@ const TOKEN_AUTH_PATTERNS = [
   /^\/api\/interviews\/[^/]+\/proctoring/, // Proctoring uses Bearer token
   /^\/api\/interviews\/[^/]+\/screen-capture/, // Screen capture uses Bearer token
   /^\/api\/interviews\/[^/]+\/whiteboard/, // Whiteboard auto-save uses interview session/token
+  /^\/api\/interviews\/[^/]+\/avatar-session/, // Avatar session init uses interview session/token
   /^\/api\/interviews\/accept/, // Uses invitation token
 ];
 

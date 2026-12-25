@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
+import { AriaAvatar } from "@/components/interview/AriaAvatar";
 
 interface Message {
   id: string;
@@ -31,26 +32,7 @@ export function AriaPanel({ messages, streamingText, isStreaming }: AriaPanelPro
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="px-6 py-4 border-b border-zinc-800">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center">
-            <span className="text-white font-bold text-sm">A</span>
-          </div>
-          <div>
-            <h3 className="text-white font-semibold">Aria</h3>
-            {isStreaming ? (
-              <div className="flex items-center gap-1">
-                <span className="text-violet-400 text-sm">typing</span>
-                <span className="flex gap-0.5">
-                  <span className="w-1 h-1 bg-violet-400 rounded-full animate-bounce [animation-delay:0ms]" />
-                  <span className="w-1 h-1 bg-violet-400 rounded-full animate-bounce [animation-delay:150ms]" />
-                  <span className="w-1 h-1 bg-violet-400 rounded-full animate-bounce [animation-delay:300ms]" />
-                </span>
-              </div>
-            ) : (
-              <span className="text-zinc-500 text-sm">AI Interviewer</span>
-            )}
-          </div>
-        </div>
+        <AriaAvatar state={isStreaming ? "speaking" : "listening"} compact />
       </div>
 
       {/* Messages */}

@@ -2038,6 +2038,13 @@
       ]
     },
     {
+      "route": "/api/interviews/[id]/avatar-session",
+      "file": "app/api/interviews/[id]/avatar-session/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "route": "/api/interviews/[id]/consent",
       "file": "app/api/interviews/[id]/consent/route.ts",
       "methods": [

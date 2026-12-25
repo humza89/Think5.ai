@@ -25,17 +25,115 @@ export async function POST(request: NextRequest) {
     );
 
     const body = await request.json();
-    const { candidateId, jobId, templateId, email, expiresInDays } = body;
+    let {
+      candidateId,
+      jobId,
+      templateId,
+      email,
+      expiresInDays,
+      // Inline candidate fields
+      candidateName,
+      resumeText,
+      githubUrl,
+      skills,
+      // Inline custom JD fields
+      customJobTitle,
+      customJobDescription,
+      customSkillsRequired,
+    } = body;
+
+    // 1. Resolve or create Candidate if candidateId not supplied
+    if (!candidateId) {
+      const targetName = candidateName || email?.split("@")[0] || "Candidate";
+      const targetEmail = email || null;
+
+      let existingCandidate = null;
+      if (targetEmail) {
+        existingCandidate = await prisma.candidate.findFirst({
+          where: { email: targetEmail, recruiterId: recruiter.id },
+        });
+      }
+
+      if (existingCandidate) {
+        candidateId = existingCandidate.id;
+        if (resumeText || githubUrl || skills) {
+          await prisma.candidate.update({
+            where: { id: candidateId },
+            data: {
+              ...(resumeText ? { resumeText } : {}),
+              ...(githubUrl ? { githubUrl } : {}),
+              ...(skills ? { skills: Array.isArray(skills) ? skills : typeof skills === "string" ? skills.split(",").map((s: string) => s.trim()).filter(Boolean) : [] } : {}),
+            },
+          });
+        }
+      } else {
+        const parsedSkills = Array.isArray(skills)
+          ? skills
+          : typeof skills === "string"
+          ? skills.split(",").map((s: string) => s.trim()).filter(Boolean)
+          : [];
+
+        const newCandidate = await prisma.candidate.create({
+          data: {
+            fullName: targetName,
+            email: targetEmail,
+            resumeText: resumeText || null,
+            githubUrl: githubUrl || null,
+            skills: parsedSkills,
+            recruiterId: recruiter.id,
+            status: "SOURCED",
+          },
+        });
+        candidateId = newCandidate.id;
+        if (!email && newCandidate.email) {
+          email = newCandidate.email;
+        }
+      }
+    }
+
+    // 2. Resolve or create Job if jobId not supplied but custom JD details provided
+    if (!jobId && customJobTitle && customJobDescription) {
+      let clientId = recruiter.companyId;
+      if (!clientId) {
+        const defaultClient = await prisma.client.findFirst();
+        if (defaultClient) {
+          clientId = defaultClient.id;
+        } else {
+          const newClient = await prisma.client.create({
+            data: {
+              name: recruiter.name ? `${recruiter.name}'s Company` : "Recruiting Client",
+              description: "Auto-created default client",
+            },
+          });
+          clientId = newClient.id;
+        }
+      }
+
+      const newJob = await prisma.job.create({
+        data: {
+          title: customJobTitle,
+          description: customJobDescription,
+          clientId: clientId,
+          recruiterId: recruiter.id,
+          status: "ACTIVE",
+          department: "General",
+        },
+      });
+      jobId = newJob.id;
+    }
 
     if (!candidateId && !email) {
       return NextResponse.json(
-        { error: "Either candidateId or email is required" },
+        { error: "Either candidateId/candidate details or email is required" },
         { status: 400 }
       );
     }
 
     const token = crypto.randomBytes(32).toString("hex");
-    const expiresAt = new Date(Date.now() + (expiresInDays || 7) * 24 * 60 * 60 * 1000);
+    const days = typeof expiresInDays === "number" ? expiresInDays : parseInt(expiresInDays || "7", 10) || 7;
+    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+
+    const interviewUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/interview/accept?token=${token}`;
 
     const invitation = await prisma.interviewInvitation.create({
       data: {
@@ -55,10 +153,8 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Send invitation email
     const recipientEmail = email || invitation.candidate?.email;
     if (recipientEmail) {
-      const interviewUrl = `${process.env.NEXT_PUBLIC_APP_URL}/interview/accept?token=${token}`;
       const jobTitle = invitation.job?.title || "Interview";
       const companyName = invitation.job?.company?.name || "our client";
 
@@ -111,7 +207,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json(invitation, { status: 201 });
+    return NextResponse.json({ ...invitation, interviewUrl }, { status: 201 });
   } catch (error) {
     const { error: message, status } = handleAuthError(error);
     console.error("Error sending invitation:", error);
