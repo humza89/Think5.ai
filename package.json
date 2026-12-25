@@ -4,6 +4,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "next dev",
+    "dev:relay": "npm --prefix relay run dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

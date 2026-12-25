@@ -2247,6 +2247,13 @@
       ]
     },
     {
+      "route": "/api/interviews/[id]/whiteboard",
+      "file": "app/api/interviews/[id]/whiteboard/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "route": "/api/interviews/accept",
       "file": "app/api/interviews/accept/route.ts",
       "methods": [
@@ -2272,6 +2279,13 @@
       "file": "app/api/interviews/invite/route.ts",
       "methods": [
         "POST"
+      ]
+    },
+    {
+      "route": "/api/interviews/relay-health",
+      "file": "app/api/interviews/relay-health/route.ts",
+      "methods": [
+        "GET"
       ]
     },
     {

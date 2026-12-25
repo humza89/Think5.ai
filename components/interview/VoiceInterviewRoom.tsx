@@ -26,9 +26,12 @@ import {
   Loader2,
   X,
   PanelRightOpen,
+  Code2,
+  PenTool,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
   useVoiceInterview,
   type AISpeakingState,
@@ -36,8 +39,12 @@ import {
 } from "@/hooks/useVoiceInterview";
 import { DeviceSelector } from "@/components/interview/DeviceSelector";
 import { NetworkQualityIndicator } from "@/components/interview/NetworkQualityIndicator";
+import { WhiteboardPanel } from "@/components/interview/WhiteboardPanel";
 import { useMediaRecording } from "@/hooks/useMediaRecording";
 import { supportId } from "@/lib/support-id";
+import { apiFetch } from "@/lib/api-client";
+
+const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 
 // ── Props ──────────────────────────────────────────────────────────────
 
@@ -80,6 +87,9 @@ export function VoiceInterviewRoom({
   const [textInput, setTextInput] = useState("");
   const [showTextInput, setShowTextInput] = useState(false);
   const [showTranscript, setShowTranscript] = useState(true);
+  const [activeWorkspace, setActiveWorkspace] = useState<"none" | "code" | "whiteboard">("none");
+  const [codeLanguage, setCodeLanguage] = useState<"typescript" | "python" | "javascript">("typescript");
+  const [codeValue, setCodeValue] = useState("// Write your solution here\n");
   const [timeLeft, setTimeLeft] = useState(durationMinutes * 60);
   const [showControls, setShowControls] = useState(true);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
@@ -510,6 +520,72 @@ export function VoiceInterviewRoom({
       {/* Screen reader announcements */}
       <div aria-live="assertive" aria-atomic="true" className="sr-only">{srAnnouncement}</div>
 
+      {/* ── Optional Left Split Workspace (Code Editor / Whiteboard) ── */}
+      {activeWorkspace !== "none" && (
+        <div className="flex w-[46%] min-w-[380px] flex-col border-r border-white/10 bg-[#0a0a0a]">
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 bg-[#111]">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setActiveWorkspace("code")}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  activeWorkspace === "code" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                <Code2 className="h-3.5 w-3.5" /> Code Editor
+              </button>
+              <button
+                onClick={() => setActiveWorkspace("whiteboard")}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  activeWorkspace === "whiteboard" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                <PenTool className="h-3.5 w-3.5" /> Whiteboard
+              </button>
+              {activeWorkspace === "code" && (
+                <select
+                  value={codeLanguage}
+                  onChange={(e) => setCodeLanguage(e.target.value as "typescript" | "python" | "javascript")}
+                  className="ml-2 rounded bg-zinc-900 border border-zinc-700 px-2 py-1 text-xs text-zinc-200"
+                >
+                  <option value="typescript">TypeScript</option>
+                  <option value="python">Python</option>
+                  <option value="javascript">JavaScript</option>
+                </select>
+              )}
+            </div>
+            <button
+              onClick={() => setActiveWorkspace("none")}
+              className="rounded-md p-1 text-zinc-400 hover:text-white transition-colors"
+              title="Close workspace"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-hidden">
+            {activeWorkspace === "code" ? (
+              <MonacoEditor
+                height="100%"
+                language={codeLanguage}
+                theme="vs-dark"
+                value={codeValue}
+                onChange={(val) => setCodeValue(val ?? "")}
+                options={{ minimap: { enabled: false }, fontSize: 13 }}
+              />
+            ) : (
+              <WhiteboardPanel
+                onSnapshotChange={(snapshot) => {
+                  apiFetch(`/api/interviews/${interviewId}/whiteboard`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ accessToken, snapshot }),
+                  }).catch(() => {});
+                }}
+              />
+            )}
+          </div>
+        </div>
+      )}
+
       {/* ── Main Video Area ── */}
       <div className="relative flex-1 flex flex-col">
 
@@ -696,6 +772,30 @@ export function VoiceInterviewRoom({
                     title="Text mode (T)"
                   >
                     <MessageSquare className="h-5 w-5" />
+                  </button>
+
+                  <button
+                    onClick={() => setActiveWorkspace((w) => (w === "code" ? "none" : "code"))}
+                    className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+                      activeWorkspace === "code"
+                        ? "bg-indigo-500 text-white"
+                        : "bg-white/10 hover:bg-white/20 text-white"
+                    }`}
+                    title="Toggle Code Editor"
+                  >
+                    <Code2 className="h-5 w-5" />
+                  </button>
+
+                  <button
+                    onClick={() => setActiveWorkspace((w) => (w === "whiteboard" ? "none" : "whiteboard"))}
+                    className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+                      activeWorkspace === "whiteboard"
+                        ? "bg-indigo-500 text-white"
+                        : "bg-white/10 hover:bg-white/20 text-white"
+                    }`}
+                    title="Toggle Whiteboard"
+                  >
+                    <PenTool className="h-5 w-5" />
                   </button>
 
                   <button
