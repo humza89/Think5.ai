@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
@@ -25,12 +26,16 @@ import {
   Search,
   SlidersHorizontal,
   User,
+  Users,
   Briefcase,
   MapPin,
   TrendingUp,
   X,
   Inbox,
   Loader2,
+  Sparkles,
+  Github,
+  CheckCircle2,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 
@@ -48,6 +53,21 @@ interface Candidate {
   location?: string;
   experienceYears?: number;
   matchScore?: number;
+  compositeScore?: number;
+  breakdown?: {
+    vector?: number;
+    aria?: number;
+    assessment?: number;
+    github?: number;
+  };
+  githubUrl?: string;
+}
+
+interface ParsedBrief {
+  skills?: string[];
+  locations?: string[];
+  maxHourlyRateCents?: number;
+  minExperienceYears?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -136,6 +156,13 @@ export default function SearchPage() {
   const [locationFilter, setLocationFilter] = useState("all");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // AI Brief Shortlist state
+  const [briefInput, setBriefInput] = useState("");
+  const [shortloading, setShortloading] = useState(false);
+  const [parsedBrief, setParsedBrief] = useState<ParsedBrief | null>(null);
+  const [shortlistResults, setShortlistResults] = useState<Candidate[]>([]);
+  const [enrichingId, setEnrichingId] = useState<string | null>(null);
+
   const fetchCandidates = useCallback(
     async (searchQuery: string, status: string) => {
       setLoading(true);
@@ -159,6 +186,57 @@ export default function SearchPage() {
     },
     []
   );
+
+  const handleRankShortlist = async () => {
+    if (!briefInput.trim()) {
+      toast.error("Please enter an AI brief");
+      return;
+    }
+    setShortloading(true);
+    try {
+      const res = await apiFetch("/api/search/shortlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brief: briefInput.trim() }),
+      });
+      if (!res.ok) {
+        const errData = res.ok ? null : await res.json().catch(() => null);
+        throw new Error(errData?.error || `Shortlist failed (${res.status})`);
+      }
+      const data = await res.json();
+      setParsedBrief(data.parsedBrief || null);
+      setShortlistResults(data.shortlist || []);
+      toast.success("Shortlist ranked successfully!");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to rank shortlist");
+    } finally {
+      setShortloading(false);
+    }
+  };
+
+  const handleEnrichGitHub = async (candidateId: string) => {
+    setEnrichingId(candidateId);
+    try {
+      const res = await apiFetch(`/api/candidates/${candidateId}/enrich-github`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || `Enrichment failed (${res.status})`);
+      }
+      toast.success("GitHub enriched successfully!");
+      // Refresh shortlist or candidates
+      if (shortlistResults.length > 0) {
+        handleRankShortlist();
+      } else {
+        fetchCandidates(query, statusFilter);
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Failed to enrich GitHub");
+    } finally {
+      setEnrichingId(null);
+    }
+  };
 
   // Debounced search
   useEffect(() => {
@@ -209,6 +287,181 @@ export default function SearchPage() {
           Find the perfect candidate
         </p>
       </div>
+
+      {/* AI Brief Shortlist Section */}
+      <Card className="border-primary/20 bg-primary/5">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            AI Brief Shortlist
+          </CardTitle>
+          <CardDescription>
+            Enter a natural-language brief to automatically parse filters and rank top candidates.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex gap-2">
+            <Textarea
+              placeholder="e.g. Senior Rust engineers in EU with distributed systems experience, max $120/hr"
+              value={briefInput}
+              onChange={(e) => setBriefInput(e.target.value)}
+              className="min-h-[80px] bg-background"
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              {parsedBrief && (
+                <div className="flex flex-wrap gap-1.5 items-center">
+                  <span className="text-xs font-medium text-muted-foreground mr-1">Parsed Filters:</span>
+                  {parsedBrief.skills?.map((s) => (
+                    <Badge key={s} variant="outline" className="text-xs bg-background">
+                      skill: {s}
+                    </Badge>
+                  ))}
+                  {parsedBrief.locations?.map((l) => (
+                    <Badge key={l} variant="outline" className="text-xs bg-background">
+                      location: {l}
+                    </Badge>
+                  ))}
+                  {parsedBrief.maxHourlyRateCents && (
+                    <Badge variant="outline" className="text-xs bg-background">
+                      max rate: \${parsedBrief.maxHourlyRateCents / 100}/hr
+                    </Badge>
+                  )}
+                  {parsedBrief.minExperienceYears && (
+                    <Badge variant="outline" className="text-xs bg-background">
+                      min exp: {parsedBrief.minExperienceYears} yrs
+                    </Badge>
+                  )}
+                </div>
+              )}
+            </div>
+            <Button onClick={handleRankShortlist} disabled={shortloading}>
+              {shortloading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              <Sparkles className="h-4 w-4 mr-2" />
+              Rank Shortlist
+            </Button>
+          </div>
+
+          {/* Shortlist Results */}
+          {shortlistResults.length > 0 && (
+            <div className="mt-6 space-y-3">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-600" />
+                  Ranked Shortlist Results ({shortlistResults.length})
+                </h3>
+                <Button
+                  size="sm"
+                  className="h-8 text-xs bg-primary hover:bg-primary/90"
+                  onClick={async () => {
+                    try {
+                      const top5 = shortlistResults.slice(0, 5);
+                      for (const c of top5) {
+                        await apiFetch("/api/interviews/invite", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ candidateId: c.id }),
+                        });
+                      }
+                      alert(`Successfully bulk invited top ${top5.length} candidates to interview!`);
+                    } catch (e: any) {
+                      alert(e.message || "Failed to bulk invite");
+                    }
+                  }}
+                >
+                  <Users className="h-3 w-3 mr-1.5" />
+                  Bulk Invite Top 5
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {shortlistResults.map((c) => (
+                  <Card key={c.id} className="bg-background border">
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">{c.fullName}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {c.currentTitle || "Candidate"} {c.currentCompany && `at ${c.currentCompany}`}
+                          </p>
+                        </div>
+                        {c.compositeScore != null && (
+                          <Badge variant="secondary" className="font-bold text-xs bg-primary/10 text-primary">
+                            Score: {Math.round(c.compositeScore)}
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* Breakdown pills */}
+                      {c.breakdown && (
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-[10px]">
+                            Vector: {Math.round(c.breakdown.vector ?? 0)}
+                          </Badge>
+                          <Badge variant="outline" className="text-[10px]">
+                            Aria: {Math.round(c.breakdown.aria ?? 0)}
+                          </Badge>
+                          <Badge variant="outline" className="text-[10px]">
+                            Assessment: {Math.round(c.breakdown.assessment ?? 0)}
+                          </Badge>
+                          <Badge variant="outline" className="text-[10px]">
+                            GitHub: {Math.round(c.breakdown.github ?? 0)}
+                          </Badge>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-xs text-muted-foreground">{c.location || "Remote"}</span>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="default"
+                            className="h-7 text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
+                            onClick={async () => {
+                              try {
+                                const res = await apiFetch("/api/interviews/invite", {
+                                  method: "POST",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ candidateId: c.id }),
+                                });
+                                if (res.ok) {
+                                  alert(`Successfully invited ${c.fullName} to interview!`);
+                                } else {
+                                  const err = await res.json();
+                                  alert(err.error || "Failed to invite candidate");
+                                }
+                              } catch (e: any) {
+                                alert(e.message || "Failed to invite candidate");
+                              }
+                            }}
+                          >
+                            <Users className="h-3 w-3 mr-1" />
+                            Invite to Interview
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs"
+                            onClick={() => handleEnrichGitHub(c.id)}
+                            disabled={enrichingId === c.id}
+                          >
+                            {enrichingId === c.id ? (
+                              <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                            ) : (
+                              <Github className="h-3 w-3 mr-1" />
+                            )}
+                            Enrich GitHub
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Search input */}
       <div className="relative">

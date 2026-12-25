@@ -28,6 +28,14 @@ import {
   Bell,
   ShieldCheck,
   Mic,
+  Compass,
+  Award,
+  DollarSign,
+  Clock,
+  Gift,
+  FlaskConical,
+  FileCheck2,
+  Database,
 } from "lucide-react";
 
 export interface NavItem {
@@ -73,6 +81,14 @@ export const RECRUITER_NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Marketplace & Ops",
+    items: [
+      { label: "Explore Board", href: "/explore", icon: Compass },
+      { label: "Forge RLHF", href: "/forge", icon: Database },
+      { label: "Contracts & Payouts", href: "/contracts", icon: FileCheck2 },
+    ],
+  },
+  {
     title: "Management",
     items: [{ label: "Settings", href: "/settings", icon: Settings }],
   },
@@ -82,10 +98,23 @@ export const CANDIDATE_NAV_SECTIONS: NavSection[] = [
   {
     items: [
       { label: "Dashboard", href: "/candidate/dashboard", icon: Home },
+      { label: "Explore", href: "/explore", icon: Compass },
       { label: "Browse Jobs", href: "/candidate/jobs", icon: Search },
       { label: "Applications", href: "/candidate/applications", icon: Send },
       { label: "Interviews", href: "/candidate/interviews", icon: ClipboardList },
       { label: "Profile", href: "/candidate/profile", icon: User },
+    ],
+  },
+  {
+    title: "Vetting & Work",
+    items: [
+      { label: "Assessments", href: "/candidate/assessments", icon: Award },
+      { label: "Offers", href: "/candidate/offers", icon: FileCheck2 },
+      { label: "Work Trials", href: "/candidate/work-trial", icon: FlaskConical },
+      { label: "Forge Tasks", href: "/candidate/forge", icon: Database },
+      { label: "Time Tracking", href: "/candidate/time", icon: Clock },
+      { label: "Earnings", href: "/candidate/earnings", icon: DollarSign },
+      { label: "Referrals", href: "/candidate/referrals", icon: Gift },
     ],
   },
   {

@@ -5,4 +5,7 @@ export * from "./interview-session-store";
 export * from "./ats";
 export * from "./avatar";
 export * from "./messaging";
+export * from "./github-enrichment";
+export * from "./identity-verification";
+export * from "./payouts";
 export type { Violations } from "./shared";

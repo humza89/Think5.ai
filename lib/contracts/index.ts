@@ -13,3 +13,6 @@ export * from "./ats";
 export * from "./avatar";
 export * from "./messaging";
 export * from "./planes";
+export * from "./github-enrichment";
+export * from "./identity-verification";
+export * from "./payouts";

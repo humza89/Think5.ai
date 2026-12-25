@@ -57,6 +57,32 @@
       ]
     },
     {
+      "file": "lib/contracts/github-enrichment.ts",
+      "interfaces": [
+        "GitHubEnricher",
+        "GitHubEnrichmentResult",
+        "GitHubRepoSummary"
+      ],
+      "implementations": [
+        "InMemoryGitHubEnricher"
+      ],
+      "types": []
+    },
+    {
+      "file": "lib/contracts/identity-verification.ts",
+      "interfaces": [
+        "IdentityInquiry",
+        "IdentityVerificationProvider"
+      ],
+      "implementations": [
+        "InMemoryIdentityVerificationProvider",
+        "PersonaIdentityProvider"
+      ],
+      "types": [
+        "InquiryStatus"
+      ]
+    },
+    {
       "file": "lib/contracts/interview-session-store.ts",
       "interfaces": [
         "InMemorySessionStoreOptions",
@@ -95,6 +121,22 @@
         "DeliveryState",
         "InboundEventType",
         "MessageChannel"
+      ]
+    },
+    {
+      "file": "lib/contracts/payouts.ts",
+      "interfaces": [
+        "PayoutProvider",
+        "PayoutTransferRequest",
+        "PayoutTransferResult"
+      ],
+      "implementations": [
+        "InMemoryPayoutProvider",
+        "StripeConnectPayoutProvider",
+        "WisePayoutProvider"
+      ],
+      "types": [
+        "PayoutStatus"
       ]
     },
     {
@@ -351,6 +393,26 @@
       "dynamic": false
     },
     {
+      "route": "/candidate/assessments",
+      "file": "app/candidate/assessments/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
+      "route": "/candidate/assessments/[id]",
+      "file": "app/candidate/assessments/[id]/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": true
+    },
+    {
       "route": "/candidate/career-tools",
       "file": "app/candidate/career-tools/page.tsx",
       "public": false,
@@ -379,6 +441,36 @@
       ],
       "protectedRouteComponent": false,
       "dynamic": false
+    },
+    {
+      "route": "/candidate/earnings",
+      "file": "app/candidate/earnings/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
+      "route": "/candidate/forge",
+      "file": "app/candidate/forge/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
+      "route": "/candidate/forge/[projectId]",
+      "file": "app/candidate/forge/[projectId]/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": true
     },
     {
       "route": "/candidate/interview/[id]",
@@ -461,6 +553,26 @@
       "dynamic": false
     },
     {
+      "route": "/candidate/offers",
+      "file": "app/candidate/offers/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
+      "route": "/candidate/offers/[id]",
+      "file": "app/candidate/offers/[id]/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": true
+    },
+    {
       "route": "/candidate/onboarding",
       "file": "app/candidate/onboarding/page.tsx",
       "public": false,
@@ -511,6 +623,16 @@
       "dynamic": false
     },
     {
+      "route": "/candidate/referrals",
+      "file": "app/candidate/referrals/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
       "route": "/candidate/settings",
       "file": "app/candidate/settings/page.tsx",
       "public": false,
@@ -529,6 +651,36 @@
       ],
       "protectedRouteComponent": false,
       "dynamic": false
+    },
+    {
+      "route": "/candidate/time",
+      "file": "app/candidate/time/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
+      "route": "/candidate/work-trial",
+      "file": "app/candidate/work-trial/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
+      "route": "/candidate/work-trial/[id]",
+      "file": "app/candidate/work-trial/[id]/page.tsx",
+      "public": false,
+      "roles": [
+        "candidate"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": true
     },
     {
       "route": "/candidates",
@@ -639,6 +791,18 @@
       "dynamic": false
     },
     {
+      "route": "/contracts",
+      "file": "app/(dashboard)/contracts/page.tsx",
+      "public": false,
+      "roles": [
+        "admin",
+        "hiring_manager",
+        "recruiter"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
       "route": "/dashboard",
       "file": "app/(dashboard)/dashboard/page.tsx",
       "public": false,
@@ -648,6 +812,38 @@
       ],
       "protectedRouteComponent": false,
       "dynamic": false
+    },
+    {
+      "route": "/explore",
+      "file": "app/explore/page.tsx",
+      "public": true,
+      "roles": [],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
+      "route": "/forge",
+      "file": "app/(dashboard)/forge/page.tsx",
+      "public": false,
+      "roles": [
+        "admin",
+        "hiring_manager",
+        "recruiter"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": false
+    },
+    {
+      "route": "/forge/[projectId]",
+      "file": "app/(dashboard)/forge/[projectId]/page.tsx",
+      "public": false,
+      "roles": [
+        "admin",
+        "hiring_manager",
+        "recruiter"
+      ],
+      "protectedRouteComponent": false,
+      "dynamic": true
     },
     {
       "route": "/interview/[id]",
@@ -1318,6 +1514,14 @@
       ]
     },
     {
+      "route": "/api/assessments",
+      "file": "app/api/assessments/route.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
       "route": "/api/auth/forgot-password",
       "file": "app/api/auth/forgot-password/route.ts",
       "methods": [
@@ -1465,6 +1669,14 @@
       ]
     },
     {
+      "route": "/api/candidate/earnings",
+      "file": "app/api/candidate/earnings/route.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
       "route": "/api/candidate/interviews",
       "file": "app/api/candidate/interviews/route.ts",
       "methods": [
@@ -1588,6 +1800,13 @@
       ]
     },
     {
+      "route": "/api/candidates/[id]/enrich-github",
+      "file": "app/api/candidates/[id]/enrich-github/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "route": "/api/candidates/[id]/interviews",
       "file": "app/api/candidates/[id]/interviews/route.ts",
       "methods": [
@@ -1641,6 +1860,23 @@
       ]
     },
     {
+      "route": "/api/contracts",
+      "file": "app/api/contracts/route.ts",
+      "methods": [
+        "GET",
+        "PATCH",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/contracts/[id]/time-entries",
+      "file": "app/api/contracts/[id]/time-entries/route.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
       "route": "/api/cron/fragment-cleanup",
       "file": "app/api/cron/fragment-cleanup/route.ts",
       "methods": [
@@ -1672,6 +1908,43 @@
     {
       "route": "/api/csp-report",
       "file": "app/api/csp-report/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/explore/listings",
+      "file": "app/api/explore/listings/route.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/explore/listings/[id]/steps",
+      "file": "app/api/explore/listings/[id]/steps/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/forge/batches/[batchId]/export",
+      "file": "app/api/forge/batches/[batchId]/export/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/forge/projects",
+      "file": "app/api/forge/projects/route.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/forge/submissions",
+      "file": "app/api/forge/submissions/route.ts",
       "methods": [
         "POST"
       ]
@@ -2124,6 +2397,14 @@
       ]
     },
     {
+      "route": "/api/offers",
+      "file": "app/api/offers/route.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
       "route": "/api/passive-profiles",
       "file": "app/api/passive-profiles/route.ts",
       "methods": [
@@ -2171,6 +2452,14 @@
       ]
     },
     {
+      "route": "/api/referrals",
+      "file": "app/api/referrals/route.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
       "route": "/api/reports/shared/[token]/data",
       "file": "app/api/reports/shared/[token]/data/route.ts",
       "methods": [
@@ -2189,6 +2478,13 @@
       "file": "app/api/roles/route.ts",
       "methods": [
         "GET",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/search/shortlist",
+      "file": "app/api/search/shortlist/route.ts",
+      "methods": [
         "POST"
       ]
     },
@@ -2282,6 +2578,21 @@
       "file": "app/api/v1/me/route.ts",
       "methods": [
         "GET"
+      ]
+    },
+    {
+      "route": "/api/webhooks/time-tracker",
+      "file": "app/api/webhooks/time-tracker/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/work-trials",
+      "file": "app/api/work-trials/route.ts",
+      "methods": [
+        "GET",
+        "POST"
       ]
     }
   ],
@@ -2638,6 +2949,152 @@
           "index([candidateId])",
           "index([adminUserId])",
           "index([createdAt])"
+        ]
+      },
+      {
+        "name": "AssessmentAttempt",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "templateId",
+            "type": "String"
+          },
+          {
+            "name": "template",
+            "type": "AssessmentTemplate"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "responses",
+            "type": "Json?"
+          },
+          {
+            "name": "score",
+            "type": "Float?"
+          },
+          {
+            "name": "passed",
+            "type": "Boolean"
+          },
+          {
+            "name": "integrityFlags",
+            "type": "Json?"
+          },
+          {
+            "name": "startedAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "submittedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "gradedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([candidateId, templateId])",
+          "index([status])"
+        ]
+      },
+      {
+        "name": "AssessmentTemplate",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "slug",
+            "type": "String"
+          },
+          {
+            "name": "title",
+            "type": "String"
+          },
+          {
+            "name": "category",
+            "type": "String"
+          },
+          {
+            "name": "domain",
+            "type": "String?"
+          },
+          {
+            "name": "description",
+            "type": "String"
+          },
+          {
+            "name": "credentialKey",
+            "type": "String"
+          },
+          {
+            "name": "durationMinutes",
+            "type": "Int"
+          },
+          {
+            "name": "passingScore",
+            "type": "Float"
+          },
+          {
+            "name": "singleAttempt",
+            "type": "Boolean"
+          },
+          {
+            "name": "disableCopyPaste",
+            "type": "Boolean"
+          },
+          {
+            "name": "questions",
+            "type": "Json"
+          },
+          {
+            "name": "published",
+            "type": "Boolean"
+          },
+          {
+            "name": "jobSteps",
+            "type": "JobStep[]"
+          },
+          {
+            "name": "attempts",
+            "type": "AssessmentAttempt[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([category, published])",
+          "index([credentialKey])"
         ]
       },
       {
@@ -3077,6 +3534,74 @@
             "type": "DateTime?"
           },
           {
+            "name": "githubUrl",
+            "type": "String?"
+          },
+          {
+            "name": "githubProfile",
+            "type": "Json?"
+          },
+          {
+            "name": "portfolioSignals",
+            "type": "Json?"
+          },
+          {
+            "name": "hourlyRateCents",
+            "type": "Int?"
+          },
+          {
+            "name": "countryCode",
+            "type": "String?"
+          },
+          {
+            "name": "credentials",
+            "type": "CandidateCredential[]"
+          },
+          {
+            "name": "stepCompletions",
+            "type": "CandidateStepCompletion[]"
+          },
+          {
+            "name": "assessmentAttempts",
+            "type": "AssessmentAttempt[]"
+          },
+          {
+            "name": "referralLinks",
+            "type": "ReferralLink[]"
+          },
+          {
+            "name": "referredBy",
+            "type": "ReferralAttribution[]"
+          },
+          {
+            "name": "offers",
+            "type": "Offer[]"
+          },
+          {
+            "name": "workTrials",
+            "type": "WorkTrial[]"
+          },
+          {
+            "name": "contracts",
+            "type": "Contract[]"
+          },
+          {
+            "name": "identityVerifications",
+            "type": "IdentityVerification[]"
+          },
+          {
+            "name": "payoutLedgers",
+            "type": "PayoutLedger[]"
+          },
+          {
+            "name": "taskSubmissions",
+            "type": "TaskSubmission[]"
+          },
+          {
+            "name": "peerReviews",
+            "type": "PeerReview[]"
+          },
+          {
             "name": "deletedAt",
             "type": "DateTime?"
           },
@@ -3142,6 +3667,80 @@
         ],
         "indexes": [
           "index([candidateId])"
+        ]
+      },
+      {
+        "name": "CandidateCredential",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "credentialKey",
+            "type": "String"
+          },
+          {
+            "name": "sourceType",
+            "type": "String"
+          },
+          {
+            "name": "interviewId",
+            "type": "String?"
+          },
+          {
+            "name": "interview",
+            "type": "Interview?"
+          },
+          {
+            "name": "assessmentAttemptId",
+            "type": "String?"
+          },
+          {
+            "name": "score",
+            "type": "Float"
+          },
+          {
+            "name": "passed",
+            "type": "Boolean"
+          },
+          {
+            "name": "retakeCount",
+            "type": "Int"
+          },
+          {
+            "name": "verifiedAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "expiresAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "metadata",
+            "type": "Json?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "unique([candidateId, credentialKey])",
+          "index([candidateId])",
+          "index([credentialKey, passed])"
         ]
       },
       {
@@ -3295,6 +3894,60 @@
         ]
       },
       {
+        "name": "CandidateStepCompletion",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "jobStepId",
+            "type": "String"
+          },
+          {
+            "name": "jobStep",
+            "type": "JobStep"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "reusedFromCredentialId",
+            "type": "String?"
+          },
+          {
+            "name": "payload",
+            "type": "Json?"
+          },
+          {
+            "name": "completedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "unique([candidateId, jobStepId])",
+          "index([candidateId])",
+          "index([jobStepId])"
+        ]
+      },
+      {
         "name": "Client",
         "fields": [
           {
@@ -3422,6 +4075,14 @@
             "type": "ATSIntegration[]"
           },
           {
+            "name": "dataProjects",
+            "type": "DataProject[]"
+          },
+          {
+            "name": "contracts",
+            "type": "Contract[]"
+          },
+          {
             "name": "monthlyAiBudgetUsd",
             "type": "Float?"
           },
@@ -3435,6 +4096,107 @@
           }
         ],
         "indexes": []
+      },
+      {
+        "name": "Contract",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "offerId",
+            "type": "String?"
+          },
+          {
+            "name": "offer",
+            "type": "Offer?"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "companyId",
+            "type": "String"
+          },
+          {
+            "name": "company",
+            "type": "Client"
+          },
+          {
+            "name": "title",
+            "type": "String"
+          },
+          {
+            "name": "contractType",
+            "type": "String"
+          },
+          {
+            "name": "hourlyRateCents",
+            "type": "Int?"
+          },
+          {
+            "name": "weeklyHourCap",
+            "type": "Int?"
+          },
+          {
+            "name": "deliverableRateCents",
+            "type": "Int?"
+          },
+          {
+            "name": "currency",
+            "type": "String"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "towAcceptedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "ciiaaAcceptedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "startedAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "endedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "timeEntries",
+            "type": "TimeEntry[]"
+          },
+          {
+            "name": "deliverables",
+            "type": "DeliverableSubmission[]"
+          },
+          {
+            "name": "payoutLedgers",
+            "type": "PayoutLedger[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([candidateId, status])",
+          "index([companyId, status])"
+        ]
       },
       {
         "name": "Conversation",
@@ -3546,6 +4308,135 @@
         ]
       },
       {
+        "name": "DataProject",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "companyId",
+            "type": "String"
+          },
+          {
+            "name": "company",
+            "type": "Client"
+          },
+          {
+            "name": "title",
+            "type": "String"
+          },
+          {
+            "name": "domain",
+            "type": "String"
+          },
+          {
+            "name": "modality",
+            "type": "String"
+          },
+          {
+            "name": "description",
+            "type": "String"
+          },
+          {
+            "name": "requiredCredentialKey",
+            "type": "String?"
+          },
+          {
+            "name": "minAriaScore",
+            "type": "Float?"
+          },
+          {
+            "name": "payPerTaskCents",
+            "type": "Int"
+          },
+          {
+            "name": "goldSetThreshold",
+            "type": "Float"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "rubrics",
+            "type": "EvaluationRubric[]"
+          },
+          {
+            "name": "batches",
+            "type": "TaskBatch[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([companyId, status])",
+          "index([domain])"
+        ]
+      },
+      {
+        "name": "DeliverableSubmission",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "contractId",
+            "type": "String"
+          },
+          {
+            "name": "contract",
+            "type": "Contract"
+          },
+          {
+            "name": "title",
+            "type": "String"
+          },
+          {
+            "name": "artifactUrl",
+            "type": "String?"
+          },
+          {
+            "name": "payload",
+            "type": "Json?"
+          },
+          {
+            "name": "amountCents",
+            "type": "Int"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "reviewedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "reviewerNotes",
+            "type": "String?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([contractId, status])"
+        ]
+      },
+      {
         "name": "Document",
         "fields": [
           {
@@ -3596,6 +4487,42 @@
         "indexes": [
           "index([candidateId])",
           "index([type])"
+        ]
+      },
+      {
+        "name": "EvaluationRubric",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "projectId",
+            "type": "String"
+          },
+          {
+            "name": "project",
+            "type": "DataProject"
+          },
+          {
+            "name": "version",
+            "type": "Int"
+          },
+          {
+            "name": "name",
+            "type": "String"
+          },
+          {
+            "name": "criteria",
+            "type": "Json"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "unique([projectId, version])"
         ]
       },
       {
@@ -3787,6 +4714,54 @@
           "index([companyId])",
           "index([userId])",
           "index([email])"
+        ]
+      },
+      {
+        "name": "IdentityVerification",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "provider",
+            "type": "String"
+          },
+          {
+            "name": "externalInquiryId",
+            "type": "String"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "verifiedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "metadata",
+            "type": "Json?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([candidateId, status])"
         ]
       },
       {
@@ -3999,6 +4974,30 @@
           {
             "name": "retakeOfInterviewId",
             "type": "String?"
+          },
+          {
+            "name": "retakeCount",
+            "type": "Int"
+          },
+          {
+            "name": "reusableCredentialKey",
+            "type": "String?"
+          },
+          {
+            "name": "minDurationSeconds",
+            "type": "Int?"
+          },
+          {
+            "name": "tooShortFlag",
+            "type": "Boolean"
+          },
+          {
+            "name": "whiteboardSnapshot",
+            "type": "Json?"
+          },
+          {
+            "name": "credentials",
+            "type": "CandidateCredential[]"
           },
           {
             "name": "readinessVerified",
@@ -5507,6 +6506,62 @@
             "type": "Interview[]"
           },
           {
+            "name": "listingCategory",
+            "type": "String?"
+          },
+          {
+            "name": "hourlyRateMinCents",
+            "type": "Int?"
+          },
+          {
+            "name": "hourlyRateMaxCents",
+            "type": "Int?"
+          },
+          {
+            "name": "flatRateCents",
+            "type": "Int?"
+          },
+          {
+            "name": "referralBountyCents",
+            "type": "Int?"
+          },
+          {
+            "name": "referralPct",
+            "type": "Float?"
+          },
+          {
+            "name": "referralCapMultiplier",
+            "type": "Float?"
+          },
+          {
+            "name": "allowedCountries",
+            "type": "String[]"
+          },
+          {
+            "name": "deviceRequirements",
+            "type": "String?"
+          },
+          {
+            "name": "instantOfferThreshold",
+            "type": "Float?"
+          },
+          {
+            "name": "steps",
+            "type": "JobStep[]"
+          },
+          {
+            "name": "offers",
+            "type": "Offer[]"
+          },
+          {
+            "name": "workTrials",
+            "type": "WorkTrial[]"
+          },
+          {
+            "name": "referralLinks",
+            "type": "ReferralLink[]"
+          },
+          {
             "name": "createdAt",
             "type": "DateTime"
           },
@@ -5640,6 +6695,80 @@
           "unique([jobId, skillName])",
           "index([jobId])",
           "index([skillName])"
+        ]
+      },
+      {
+        "name": "JobStep",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "jobId",
+            "type": "String"
+          },
+          {
+            "name": "job",
+            "type": "Job"
+          },
+          {
+            "name": "stepOrder",
+            "type": "Int"
+          },
+          {
+            "name": "stepType",
+            "type": "String"
+          },
+          {
+            "name": "title",
+            "type": "String"
+          },
+          {
+            "name": "description",
+            "type": "String?"
+          },
+          {
+            "name": "required",
+            "type": "Boolean"
+          },
+          {
+            "name": "isCore",
+            "type": "Boolean"
+          },
+          {
+            "name": "credentialKey",
+            "type": "String?"
+          },
+          {
+            "name": "assessmentTemplateId",
+            "type": "String?"
+          },
+          {
+            "name": "assessmentTemplate",
+            "type": "AssessmentTemplate?"
+          },
+          {
+            "name": "config",
+            "type": "Json?"
+          },
+          {
+            "name": "completions",
+            "type": "CandidateStepCompletion[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "unique([jobId, stepOrder])",
+          "index([jobId])",
+          "index([credentialKey])"
         ]
       },
       {
@@ -5960,6 +7089,87 @@
         "indexes": []
       },
       {
+        "name": "Offer",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "jobId",
+            "type": "String"
+          },
+          {
+            "name": "job",
+            "type": "Job"
+          },
+          {
+            "name": "contractType",
+            "type": "String"
+          },
+          {
+            "name": "isInstantOffer",
+            "type": "Boolean"
+          },
+          {
+            "name": "hourlyRateCents",
+            "type": "Int?"
+          },
+          {
+            "name": "weeklyHourCap",
+            "type": "Int?"
+          },
+          {
+            "name": "deliverableRateCents",
+            "type": "Int?"
+          },
+          {
+            "name": "currency",
+            "type": "String"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "expiresAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "acceptedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "signedDocuments",
+            "type": "Json?"
+          },
+          {
+            "name": "contract",
+            "type": "Contract?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([candidateId, status])",
+          "index([jobId])"
+        ]
+      },
+      {
         "name": "PassiveProfile",
         "fields": [
           {
@@ -6047,6 +7257,176 @@
           "index([email])",
           "index([sourceRecruiterId])",
           "index([status])"
+        ]
+      },
+      {
+        "name": "PayoutBatch",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "periodStart",
+            "type": "DateTime"
+          },
+          {
+            "name": "periodEnd",
+            "type": "DateTime"
+          },
+          {
+            "name": "cadence",
+            "type": "String"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "totalAmountCents",
+            "type": "Int"
+          },
+          {
+            "name": "entries",
+            "type": "PayoutLedger[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([periodStart, periodEnd])"
+        ]
+      },
+      {
+        "name": "PayoutLedger",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "batchId",
+            "type": "String?"
+          },
+          {
+            "name": "batch",
+            "type": "PayoutBatch?"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "contractId",
+            "type": "String?"
+          },
+          {
+            "name": "contract",
+            "type": "Contract?"
+          },
+          {
+            "name": "kind",
+            "type": "String"
+          },
+          {
+            "name": "amountCents",
+            "type": "Int"
+          },
+          {
+            "name": "currency",
+            "type": "String"
+          },
+          {
+            "name": "provider",
+            "type": "String"
+          },
+          {
+            "name": "externalTransferId",
+            "type": "String?"
+          },
+          {
+            "name": "holdUntil",
+            "type": "DateTime?"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "failureReason",
+            "type": "String?"
+          },
+          {
+            "name": "paidAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([candidateId, status])",
+          "index([batchId])"
+        ]
+      },
+      {
+        "name": "PeerReview",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "submissionId",
+            "type": "String"
+          },
+          {
+            "name": "submission",
+            "type": "TaskSubmission"
+          },
+          {
+            "name": "reviewerId",
+            "type": "String"
+          },
+          {
+            "name": "reviewer",
+            "type": "Candidate"
+          },
+          {
+            "name": "verdict",
+            "type": "String"
+          },
+          {
+            "name": "qualityScore",
+            "type": "Float"
+          },
+          {
+            "name": "notes",
+            "type": "String?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([submissionId])",
+          "index([reviewerId])"
         ]
       },
       {
@@ -6197,6 +7577,143 @@
         "indexes": [
           "index([companyId])",
           "index([onboardingStatus])"
+        ]
+      },
+      {
+        "name": "ReferralAttribution",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "referralLinkId",
+            "type": "String"
+          },
+          {
+            "name": "referralLink",
+            "type": "ReferralLink"
+          },
+          {
+            "name": "referredCandidateId",
+            "type": "String"
+          },
+          {
+            "name": "referredCandidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "earningsCapCents",
+            "type": "Int?"
+          },
+          {
+            "name": "totalPaidCents",
+            "type": "Int"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "payouts",
+            "type": "ReferralPayout[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([referralLinkId])"
+        ]
+      },
+      {
+        "name": "ReferralLink",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "code",
+            "type": "String"
+          },
+          {
+            "name": "referrerId",
+            "type": "String"
+          },
+          {
+            "name": "referrer",
+            "type": "Candidate"
+          },
+          {
+            "name": "jobId",
+            "type": "String?"
+          },
+          {
+            "name": "job",
+            "type": "Job?"
+          },
+          {
+            "name": "clicks",
+            "type": "Int"
+          },
+          {
+            "name": "attributions",
+            "type": "ReferralAttribution[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([referrerId])",
+          "index([jobId])"
+        ]
+      },
+      {
+        "name": "ReferralPayout",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "attributionId",
+            "type": "String"
+          },
+          {
+            "name": "attribution",
+            "type": "ReferralAttribution"
+          },
+          {
+            "name": "amountCents",
+            "type": "Int"
+          },
+          {
+            "name": "sourcePayoutId",
+            "type": "String?"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "paidAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([attributionId, status])"
         ]
       },
       {
@@ -6602,6 +8119,171 @@
         ]
       },
       {
+        "name": "TaskBatch",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "projectId",
+            "type": "String"
+          },
+          {
+            "name": "project",
+            "type": "DataProject"
+          },
+          {
+            "name": "name",
+            "type": "String"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "exportUrl",
+            "type": "String?"
+          },
+          {
+            "name": "agreementScore",
+            "type": "Float?"
+          },
+          {
+            "name": "items",
+            "type": "TaskItem[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([projectId, status])"
+        ]
+      },
+      {
+        "name": "TaskItem",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "batchId",
+            "type": "String"
+          },
+          {
+            "name": "batch",
+            "type": "TaskBatch"
+          },
+          {
+            "name": "externalRef",
+            "type": "String?"
+          },
+          {
+            "name": "promptPayload",
+            "type": "Json"
+          },
+          {
+            "name": "isGoldSet",
+            "type": "Boolean"
+          },
+          {
+            "name": "goldExpected",
+            "type": "Json?"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "submissions",
+            "type": "TaskSubmission[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([batchId, status])"
+        ]
+      },
+      {
+        "name": "TaskSubmission",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "taskItemId",
+            "type": "String"
+          },
+          {
+            "name": "taskItem",
+            "type": "TaskItem"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "responsePayload",
+            "type": "Json"
+          },
+          {
+            "name": "rubricScores",
+            "type": "Json?"
+          },
+          {
+            "name": "rationale",
+            "type": "String?"
+          },
+          {
+            "name": "goldMatchScore",
+            "type": "Float?"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "timeSpentSec",
+            "type": "Int?"
+          },
+          {
+            "name": "reviews",
+            "type": "PeerReview[]"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([taskItemId])",
+          "index([candidateId, status])"
+        ]
+      },
+      {
         "name": "TeamInvitation",
         "fields": [
           {
@@ -6707,6 +8389,71 @@
         "indexes": [
           "unique([tenantId, feature])",
           "index([tenantId])"
+        ]
+      },
+      {
+        "name": "TimeEntry",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "contractId",
+            "type": "String"
+          },
+          {
+            "name": "contract",
+            "type": "Contract"
+          },
+          {
+            "name": "startedAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "endedAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "activeMinutes",
+            "type": "Int"
+          },
+          {
+            "name": "source",
+            "type": "String"
+          },
+          {
+            "name": "externalEventId",
+            "type": "String?"
+          },
+          {
+            "name": "activityScore",
+            "type": "Float?"
+          },
+          {
+            "name": "vpnBlocked",
+            "type": "Boolean"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "notes",
+            "type": "String?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([contractId, startedAt])",
+          "index([status])"
         ]
       },
       {
@@ -6944,6 +8691,91 @@
         ],
         "indexes": [
           "index([companyId, isActive])"
+        ]
+      },
+      {
+        "name": "WorkTrial",
+        "fields": [
+          {
+            "name": "id",
+            "type": "String"
+          },
+          {
+            "name": "candidateId",
+            "type": "String"
+          },
+          {
+            "name": "candidate",
+            "type": "Candidate"
+          },
+          {
+            "name": "jobId",
+            "type": "String"
+          },
+          {
+            "name": "job",
+            "type": "Job"
+          },
+          {
+            "name": "title",
+            "type": "String"
+          },
+          {
+            "name": "instructions",
+            "type": "String"
+          },
+          {
+            "name": "fixedPayoutCents",
+            "type": "Int"
+          },
+          {
+            "name": "currency",
+            "type": "String"
+          },
+          {
+            "name": "status",
+            "type": "String"
+          },
+          {
+            "name": "submissionPayload",
+            "type": "Json?"
+          },
+          {
+            "name": "reviewerNotes",
+            "type": "String?"
+          },
+          {
+            "name": "deadlineAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "acceptedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "submittedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "approvedAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "paidAt",
+            "type": "DateTime?"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime"
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime"
+          }
+        ],
+        "indexes": [
+          "index([candidateId, status])",
+          "index([jobId])"
         ]
       }
     ],
@@ -7215,6 +9047,10 @@
       "registered": true
     },
     {
+      "name": "instantOfferEvaluate",
+      "registered": true
+    },
+    {
       "name": "interviewAnomalyAlert",
       "registered": true
     },
@@ -7248,6 +9084,10 @@
     },
     {
       "name": "webhookRetry",
+      "registered": true
+    },
+    {
+      "name": "weeklyPayoutRun",
       "registered": true
     }
   ],
@@ -7309,6 +9149,26 @@
     {
       "name": "GROUNDING_GATE_ENABLED",
       "env": "FF_GROUNDING_GATE",
+      "default": true
+    },
+    {
+      "name": "M1_INTERVIEW_PARITY",
+      "env": "FF_M1_INTERVIEW_PARITY",
+      "default": true
+    },
+    {
+      "name": "M2_SEMANTIC_MATCHING",
+      "env": "FF_M2_SEMANTIC_MATCHING",
+      "default": true
+    },
+    {
+      "name": "M3_MARKETPLACE_FORGE",
+      "env": "FF_M3_MARKETPLACE_FORGE",
+      "default": true
+    },
+    {
+      "name": "M4_CONTRACTING_PAYOUTS",
+      "env": "FF_M4_CONTRACTING_PAYOUTS",
       "default": true
     },
     {

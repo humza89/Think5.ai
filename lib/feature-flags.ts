@@ -87,6 +87,20 @@ export const FeatureFlags = {
   P0_REDIS_SAFE_TO_FAIL: envBool("FF_P0_REDIS_SAFE_TO_FAIL", true),
   /** Phase 0 T9: server-side MFA enforcement (admins, tenant owners/admins, tenants with GovernancePolicy.requireMfa). Default off until every admin has enrolled in staging (T14 checklist); read from the environment in lib/mfa.ts. */
   P0_MFA_ENFORCEMENT: envBool("FF_P0_MFA_ENFORCEMENT", false),
+
+  // ── Mercor-Parity Platform Capabilities (M1–M4) ──────────────────────
+
+  /** M1: Cross-role interview credential reuse, whiteboard panel, min-duration & VPN integrity guards */
+  M1_INTERVIEW_PARITY: envBool("FF_M1_INTERVIEW_PARITY", true),
+
+  /** M2: GitHub/portfolio enrichment, natural-language brief parser & multi-signal ranked shortlists */
+  M2_SEMANTIC_MATCHING: envBool("FF_M2_SEMANTIC_MATCHING", true),
+
+  /** M3: Public /explore board, modular application steps, assessments hub, referrals, instant offers, work trials & Forge RLHF */
+  M3_MARKETPLACE_FORGE: envBool("FF_M3_MARKETPLACE_FORGE", true),
+
+  /** M4: Contracting, Persona IDV, time tracking & Stripe Connect / Wise payouts */
+  M4_CONTRACTING_PAYOUTS: envBool("FF_M4_CONTRACTING_PAYOUTS", true),
 } as const;
 
 /**

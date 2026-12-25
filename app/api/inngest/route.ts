@@ -22,6 +22,8 @@ import {
   atsSync,
   atsScheduledImport,
   brokenCompletedDetector,
+  instantOfferEvaluate,
+  weeklyPayoutRun,
 } from "@/inngest/functions";
 
 export const { GET, POST, PUT } = serve({
@@ -41,5 +43,7 @@ export const { GET, POST, PUT } = serve({
     atsSync,
     atsScheduledImport,
     brokenCompletedDetector,
+    instantOfferEvaluate,
+    weeklyPayoutRun,
   ],
 });

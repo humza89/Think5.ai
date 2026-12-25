@@ -331,6 +331,27 @@ model Candidate {
   // Embedding freshness tracking
   embeddingUpdatedAt DateTime?
 
+  // M2: GitHub & portfolio enrichment signals
+  githubUrl            String?
+  githubProfile        Json?
+  portfolioSignals     Json?
+  hourlyRateCents      Int?
+  countryCode          String?
+
+  // M1-M4 relations
+  credentials          CandidateCredential[]
+  stepCompletions      CandidateStepCompletion[]
+  assessmentAttempts   AssessmentAttempt[]
+  referralLinks        ReferralLink[]           @relation("ReferrerLinks")
+  referredBy           ReferralAttribution[]    @relation("ReferredCandidate")
+  offers               Offer[]
+  workTrials           WorkTrial[]
+  contracts            Contract[]
+  identityVerifications IdentityVerification[]
+  payoutLedgers        PayoutLedger[]
+  taskSubmissions      TaskSubmission[]
+  peerReviews          PeerReview[]
+
   // Track 6 Task 24: soft-delete support. The Prisma middleware in
   // lib/prisma.ts auto-filters reads with WHERE deletedAt IS NULL and
   // converts delete operations to SET deletedAt = NOW(). Without this
@@ -403,6 +424,8 @@ model Client {
   webhookEndpoints WebhookEndpoint[]
   governancePolicy GovernancePolicy?
   atsIntegrations  ATSIntegration[]
+  dataProjects     DataProject[]
+  contracts        Contract[]
   // Cost governance
   monthlyAiBudgetUsd Float?  // Per-company monthly AI budget cap (USD)
   createdAt        DateTime @default(now())
@@ -599,6 +622,22 @@ model Job {
   invitations     InterviewInvitation[]
   interviews      Interview[]
 
+  // M3: Marketplace, referral bounty & instant offer config
+  listingCategory        String?       @default("PROJECT") // "PROJECT" | "ONE_TIME" | "FULL_TIME"
+  hourlyRateMinCents     Int?
+  hourlyRateMaxCents     Int?
+  flatRateCents          Int?
+  referralBountyCents    Int?
+  referralPct            Float?        @default(0.20)
+  referralCapMultiplier  Float?        @default(4.0)
+  allowedCountries       String[]      @default([])
+  deviceRequirements     String?
+  instantOfferThreshold  Float?        // Auto-issue offer when composite score >= threshold
+  steps                  JobStep[]
+  offers                 Offer[]
+  workTrials             WorkTrial[]
+  referralLinks          ReferralLink[]
+
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
@@ -738,6 +777,14 @@ model Interview {
 
   // Retake tracking
   retakeOfInterviewId  String?       // Links retake to original interview
+  retakeCount          Int           @default(0)
+
+  // M1: Cross-role reuse, whiteboard snapshot & minimum-duration guard
+  reusableCredentialKey String?
+  minDurationSeconds    Int?
+  tooShortFlag          Boolean      @default(false)
+  whiteboardSnapshot    Json?
+  credentials           CandidateCredential[]
 
   // Browser readiness
   readinessVerified    Boolean       @default(false)
@@ -1965,4 +2012,448 @@ model ATSIntegration {
   @@unique([companyId, provider])
   @@index([companyId])
   @@index([provider])
+}
+
+// ============================================
+// M1: Reusable Vetting Credentials
+// ============================================
+
+model CandidateCredential {
+  id              String    @id @default(uuid())
+  candidateId     String
+  candidate       Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  credentialKey   String    // Canonical skill/role key e.g. "core_reasoning", "swe_systems"
+  sourceType      String    // "INTERVIEW" | "ASSESSMENT" | "WORK_TRIAL"
+  interviewId     String?
+  interview       Interview? @relation(fields: [interviewId], references: [id], onDelete: SetNull)
+  assessmentAttemptId String?
+  score           Float
+  passed          Boolean   @default(false)
+  retakeCount     Int       @default(0)
+  verifiedAt      DateTime  @default(now())
+  expiresAt       DateTime?
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([candidateId, credentialKey])
+  @@index([candidateId])
+  @@index([credentialKey, passed])
+}
+
+// ============================================
+// M3: Modular Application Steps & Assessments Hub
+// ============================================
+
+model JobStep {
+  id              String    @id @default(uuid())
+  jobId           String
+  job             Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  stepOrder       Int
+  stepType        String    // "RESUME" | "INTEREST_FORM" | "AI_INTERVIEW" | "COGNITIVE_TEST" | "TASK_ASSESSMENT" | "AVAILABILITY" | "WORK_AUTH"
+  title           String
+  description     String?
+  required        Boolean   @default(true)
+  isCore          Boolean   @default(false)
+  credentialKey   String?   // If set, any valid CandidateCredential with this key auto-completes the step
+  assessmentTemplateId String?
+  assessmentTemplate   AssessmentTemplate? @relation(fields: [assessmentTemplateId], references: [id], onDelete: SetNull)
+  config          Json?
+  completions     CandidateStepCompletion[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([jobId, stepOrder])
+  @@index([jobId])
+  @@index([credentialKey])
+}
+
+model CandidateStepCompletion {
+  id              String    @id @default(uuid())
+  candidateId     String
+  candidate       Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobStepId       String
+  jobStep         JobStep   @relation(fields: [jobStepId], references: [id], onDelete: Cascade)
+  status          String    @default("COMPLETED") // "PENDING" | "IN_PROGRESS" | "COMPLETED" | "FAILED"
+  reusedFromCredentialId String?
+  payload         Json?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([candidateId, jobStepId])
+  @@index([candidateId])
+  @@index([jobStepId])
+}
+
+model AssessmentTemplate {
+  id              String    @id @default(uuid())
+  slug            String    @unique
+  title           String
+  category        String    // "COGNITIVE" | "DOMAIN" | "DATA_TYPE" | "CODING" | "RUBRIC"
+  domain          String?
+  description     String    @db.Text
+  credentialKey   String
+  durationMinutes Int       @default(30)
+  passingScore    Float     @default(70)
+  singleAttempt   Boolean   @default(true)
+  disableCopyPaste Boolean  @default(true)
+  questions       Json      // [{id, type, prompt, options?, rubric?, maxScore}]
+  published       Boolean   @default(true)
+  jobSteps        JobStep[]
+  attempts        AssessmentAttempt[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([category, published])
+  @@index([credentialKey])
+}
+
+model AssessmentAttempt {
+  id              String    @id @default(uuid())
+  candidateId     String
+  candidate       Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  templateId      String
+  template        AssessmentTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  status          String    @default("IN_PROGRESS") // "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "EXPIRED"
+  responses       Json?
+  score           Float?
+  passed          Boolean   @default(false)
+  integrityFlags  Json?
+  startedAt       DateTime  @default(now())
+  submittedAt     DateTime?
+  gradedAt        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([candidateId, templateId])
+  @@index([status])
+}
+
+// ============================================
+// M3: Viral Referral Engine
+// ============================================
+
+model ReferralLink {
+  id              String    @id @default(uuid())
+  code            String    @unique
+  referrerId      String
+  referrer        Candidate @relation("ReferrerLinks", fields: [referrerId], references: [id], onDelete: Cascade)
+  jobId           String?
+  job             Job?      @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  clicks          Int       @default(0)
+  attributions    ReferralAttribution[]
+  createdAt       DateTime  @default(now())
+
+  @@index([referrerId])
+  @@index([jobId])
+}
+
+model ReferralAttribution {
+  id                  String    @id @default(uuid())
+  referralLinkId      String
+  referralLink        ReferralLink @relation(fields: [referralLinkId], references: [id], onDelete: Cascade)
+  referredCandidateId String    @unique
+  referredCandidate   Candidate @relation("ReferredCandidate", fields: [referredCandidateId], references: [id], onDelete: Cascade)
+  earningsCapCents    Int?      // Set on first accepted non-one-time offer (4x hourly rate or deliverable cap)
+  totalPaidCents      Int       @default(0)
+  status              String    @default("ACTIVE") // "ACTIVE" | "CAPPED" | "INELIGIBLE"
+  payouts             ReferralPayout[]
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([referralLinkId])
+}
+
+model ReferralPayout {
+  id              String    @id @default(uuid())
+  attributionId   String
+  attribution     ReferralAttribution @relation(fields: [attributionId], references: [id], onDelete: Cascade)
+  amountCents     Int
+  sourcePayoutId  String?
+  status          String    @default("PENDING") // "PENDING" | "SCHEDULED" | "PAID"
+  paidAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([attributionId, status])
+}
+
+// ============================================
+// M3: Offers & Paid Work Trials
+// ============================================
+
+model Offer {
+  id                String    @id @default(uuid())
+  candidateId       String
+  candidate         Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobId             String
+  job               Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  contractType      String    @default("HOURLY") // "HOURLY" | "DELIVERABLE_BASED"
+  isInstantOffer    Boolean   @default(false)
+  hourlyRateCents   Int?
+  weeklyHourCap     Int?
+  deliverableRateCents Int?
+  currency          String    @default("USD")
+  status            String    @default("PENDING") // "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "WITHDRAWN"
+  expiresAt         DateTime?
+  acceptedAt        DateTime?
+  signedDocuments   Json?     // {towSignedAt, ciiaaSignedAt, dataLicenseSignedAt}
+  contract          Contract?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([candidateId, status])
+  @@index([jobId])
+}
+
+model WorkTrial {
+  id                String    @id @default(uuid())
+  candidateId       String
+  candidate         Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobId             String
+  job               Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  title             String
+  instructions      String    @db.Text
+  fixedPayoutCents  Int
+  currency          String    @default("USD")
+  status            String    @default("OFFERED") // "OFFERED" | "ACCEPTED" | "SUBMITTED" | "APPROVED" | "REJECTED" | "PAID"
+  submissionPayload Json?
+  reviewerNotes     String?   @db.Text
+  deadlineAt        DateTime?
+  acceptedAt        DateTime?
+  submittedAt       DateTime?
+  approvedAt        DateTime?
+  paidAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([candidateId, status])
+  @@index([jobId])
+}
+
+// ============================================
+// M3: Forge — AI Training Data, RLHF & Evals Engine
+// ============================================
+
+model DataProject {
+  id                  String    @id @default(uuid())
+  companyId           String
+  company             Client    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title               String
+  domain              String    // "SOFTWARE" | "MEDICINE" | "LAW" | "FINANCE" | "STEM" | "GENERAL"
+  modality            String    @default("RLHF_PREFERENCE") // "RLHF_PREFERENCE" | "SFT" | "RUBRIC_EVAL" | "RED_TEAM" | "AGENT_TRAJECTORY"
+  description         String    @db.Text
+  requiredCredentialKey String?
+  minAriaScore        Float?    @default(75)
+  payPerTaskCents     Int       @default(5000)
+  goldSetThreshold    Float     @default(0.85)
+  status              String    @default("ACTIVE") // "DRAFT" | "ACTIVE" | "PAUSED" | "COMPLETED"
+  rubrics             EvaluationRubric[]
+  batches             TaskBatch[]
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([companyId, status])
+  @@index([domain])
+}
+
+model EvaluationRubric {
+  id              String    @id @default(uuid())
+  projectId       String
+  project         DataProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version         Int       @default(1)
+  name            String
+  criteria        Json      // [{id, label, weight, scaleMin, scaleMax, guidance}]
+  createdAt       DateTime  @default(now())
+
+  @@unique([projectId, version])
+}
+
+model TaskBatch {
+  id              String    @id @default(uuid())
+  projectId       String
+  project         DataProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name            String
+  status          String    @default("OPEN") // "OPEN" | "IN_QA" | "DELIVERED"
+  exportUrl       String?
+  agreementScore  Float?    // Inter-rater agreement metric (0-1)
+  items           TaskItem[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([projectId, status])
+}
+
+model TaskItem {
+  id              String    @id @default(uuid())
+  batchId         String
+  batch           TaskBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  externalRef     String?
+  promptPayload   Json      // Prompt, candidate responses, code context, or trajectory
+  isGoldSet       Boolean   @default(false)
+  goldExpected    Json?
+  status          String    @default("PENDING") // "PENDING" | "ASSIGNED" | "SUBMITTED" | "APPROVED" | "REJECTED"
+  submissions     TaskSubmission[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([batchId, status])
+}
+
+model TaskSubmission {
+  id              String    @id @default(uuid())
+  taskItemId      String
+  taskItem        TaskItem  @relation(fields: [taskItemId], references: [id], onDelete: Cascade)
+  candidateId     String
+  candidate       Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  responsePayload Json
+  rubricScores    Json?
+  rationale       String?   @db.Text
+  goldMatchScore  Float?
+  status          String    @default("SUBMITTED") // "SUBMITTED" | "IN_REVIEW" | "APPROVED" | "REVISION_REQUESTED"
+  timeSpentSec    Int?
+  reviews         PeerReview[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([taskItemId])
+  @@index([candidateId, status])
+}
+
+model PeerReview {
+  id              String    @id @default(uuid())
+  submissionId    String
+  submission      TaskSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewerId      String
+  reviewer        Candidate @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  verdict         String    // "APPROVE" | "REVISE" | "REJECT"
+  qualityScore    Float     // 0-100
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now())
+
+  @@index([submissionId])
+  @@index([reviewerId])
+}
+
+// ============================================
+// M4: Contracting, IDV, Time Tracking & Payouts
+// ============================================
+
+model Contract {
+  id                String    @id @default(uuid())
+  offerId           String?   @unique
+  offer             Offer?    @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  candidateId       String
+  candidate         Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  companyId         String
+  company           Client    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title             String
+  contractType      String    @default("HOURLY") // "HOURLY" | "DELIVERABLE_BASED"
+  hourlyRateCents   Int?
+  weeklyHourCap     Int?
+  deliverableRateCents Int?
+  currency          String    @default("USD")
+  status            String    @default("ACTIVE") // "ONBOARDING" | "ACTIVE" | "PAUSED" | "OFFBOARDED"
+  towAcceptedAt     DateTime?
+  ciiaaAcceptedAt   DateTime?
+  startedAt         DateTime  @default(now())
+  endedAt           DateTime?
+  timeEntries       TimeEntry[]
+  deliverables      DeliverableSubmission[]
+  payoutLedgers     PayoutLedger[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([candidateId, status])
+  @@index([companyId, status])
+}
+
+model IdentityVerification {
+  id              String    @id @default(uuid())
+  candidateId     String
+  candidate       Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  provider        String    @default("persona") // "persona" | "in_memory"
+  externalInquiryId String  @unique
+  status          String    @default("PENDING") // "PENDING" | "APPROVED" | "DECLINED" | "NEEDS_REVIEW"
+  verifiedAt      DateTime?
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([candidateId, status])
+}
+
+model TimeEntry {
+  id              String    @id @default(uuid())
+  contractId      String
+  contract        Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  startedAt       DateTime
+  endedAt         DateTime
+  activeMinutes   Int
+  source          String    @default("WEB") // "WEB" | "INSIGHTFUL" | "API"
+  externalEventId String?   @unique
+  activityScore   Float?    // 0-100 integrity signal
+  vpnBlocked      Boolean   @default(false)
+  status          String    @default("SUBMITTED") // "SUBMITTED" | "APPROVED" | "DISPUTED" | "PAID"
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([contractId, startedAt])
+  @@index([status])
+}
+
+model DeliverableSubmission {
+  id              String    @id @default(uuid())
+  contractId      String
+  contract        Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  title           String
+  artifactUrl     String?
+  payload         Json?
+  amountCents     Int
+  status          String    @default("SUBMITTED") // "SUBMITTED" | "APPROVED" | "REJECTED" | "PAID"
+  reviewedAt      DateTime?
+  reviewerNotes   String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([contractId, status])
+}
+
+model PayoutBatch {
+  id              String    @id @default(uuid())
+  periodStart     DateTime
+  periodEnd       DateTime
+  cadence         String    @default("WEEKLY_HOURLY") // "WEEKLY_HOURLY" | "BONUS_TRIAL_REFERRAL"
+  status          String    @default("DRAFT") // "DRAFT" | "PROCESSING" | "COMPLETED" | "PARTIAL_FAILURE"
+  totalAmountCents Int      @default(0)
+  entries         PayoutLedger[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([periodStart, periodEnd])
+}
+
+model PayoutLedger {
+  id                String    @id @default(uuid())
+  batchId           String?
+  batch             PayoutBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  candidateId       String
+  candidate         Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  contractId        String?
+  contract          Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  kind              String    // "HOURLY" | "DELIVERABLE" | "WORK_TRIAL" | "REFERRAL" | "BONUS"
+  amountCents       Int
+  currency          String    @default("USD")
+  provider          String    @default("stripe_connect") // "stripe_connect" | "wise" | "in_memory"
+  externalTransferId String?  @unique
+  holdUntil         DateTime? // 7-day first Stripe payout hold
+  status            String    @default("PENDING") // "PENDING" | "ON_HOLD" | "SCHEDULED" | "PAID" | "FAILED"
+  failureReason     String?
+  paidAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([candidateId, status])
+  @@index([batchId])
 }

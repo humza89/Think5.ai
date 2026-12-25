@@ -2,13 +2,14 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Mic, MicOff, Video, VideoOff, PhoneOff, AlertTriangle, Monitor, MessageSquare, Code2, FileText, WifiHigh, WifiLow, Play } from "lucide-react";
+import { Mic, MicOff, Video, VideoOff, PhoneOff, AlertTriangle, Monitor, MessageSquare, Code2, FileText, WifiHigh, WifiLow, Play, PenTool } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Editor from "@monaco-editor/react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useVoiceInterview } from "@/hooks/useVoiceInterview";
 import { apiFetch } from "@/lib/api-client";
+import { WhiteboardPanel } from "@/components/interview/WhiteboardPanel";
 
 interface InterviewRoomProps {
   interviewId: string;
@@ -298,6 +299,9 @@ export function InterviewRoom({ interviewId, candidateName, jobTitle, accessToke
                     <TabsTrigger value="code" className="data-[state=active]:bg-zinc-800 data-[state=active]:text-white text-zinc-400">
                         <Code2 className="h-4 w-4 mr-2" /> Code Editor
                     </TabsTrigger>
+                    <TabsTrigger value="whiteboard" className="data-[state=active]:bg-zinc-800 data-[state=active]:text-white text-zinc-400">
+                        <PenTool className="h-4 w-4 mr-2" /> Whiteboard
+                    </TabsTrigger>
                     <TabsTrigger value="notes" className="data-[state=active]:bg-zinc-800 data-[state=active]:text-white text-zinc-400">
                         <FileText className="h-4 w-4 mr-2" /> Notes
                     </TabsTrigger>
@@ -313,6 +317,10 @@ export function InterviewRoom({ interviewId, candidateName, jobTitle, accessToke
                   onChange={(val) => setCode(val || "")}
                   options={{ minimap: { enabled: false }, fontSize: 14, fontFamily: "JetBrains Mono, monospace" }}
                 />
+            </TabsContent>
+
+            <TabsContent value="whiteboard" className="flex-1 m-0 p-0 overflow-hidden relative border-none">
+                <WhiteboardPanel />
             </TabsContent>
             
             <TabsContent value="notes" className="flex-1 m-0 p-6">

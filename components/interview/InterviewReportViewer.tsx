@@ -139,6 +139,9 @@ interface InterviewReportViewerProps {
   integrityEvents: IntegrityEvent[] | null;
   interviewId?: string; // Optional — only needed for share functionality
   recordingUrl?: string;
+  retakeCount?: number;
+  reusableCredentialKey?: string | null;
+  tooShortFlag?: boolean;
 }
 
 export function InterviewReportViewer({
@@ -151,6 +154,9 @@ export function InterviewReportViewer({
   integrityEvents,
   interviewId,
   recordingUrl,
+  retakeCount,
+  reusableCredentialKey,
+  tooShortFlag,
 }: InterviewReportViewerProps) {
   const [shareLoading, setShareLoading] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
@@ -207,8 +213,19 @@ export function InterviewReportViewer({
           {candidateTitle && (
             <p className="text-gray-500 mt-1">{candidateTitle}</p>
           )}
-          <div className="flex items-center gap-3 mt-3">
+          <div className="flex flex-wrap items-center gap-3 mt-3">
             <Badge variant="outline">{typeLabel}</Badge>
+            {typeof retakeCount === "number" && retakeCount > 0 && (
+              <Badge variant="secondary">Retakes: {retakeCount}</Badge>
+            )}
+            {reusableCredentialKey && (
+              <Badge variant="outline" className="border-emerald-500/40 text-emerald-700 bg-emerald-50">
+                Reusable Credential: {reusableCredentialKey}
+              </Badge>
+            )}
+            {tooShortFlag && (
+              <Badge variant="destructive">Flagged: Interview Too Short</Badge>
+            )}
             <span className="text-sm text-gray-500">
               {new Date(interviewDate).toLocaleDateString("en-US", {
                 year: "numeric",

@@ -30,6 +30,7 @@ const CSRF_EXEMPT_PATTERNS = [
   // T15: only the webhook receivers are CSRF-exempt (they are HMAC-verified);
   // connect / sync / links are cookie-authenticated writes and keep the CSRF check.
   /^\/api\/integrations\/[^/]+\/webhook$/,
+  /^\/api\/webhooks\/time-tracker$/,
   /^\/api\/v1\/health/, // Health checks
   /^\/api\/cron\//, // Server-to-server cron
   // T14: Inngest invokes registered functions with POST /api/inngest (and
@@ -143,6 +144,7 @@ const publicRoutes = [
   '/about',
   '/research',
   '/contact',
+  '/explore',
   '/unauthorized',
   '/auth/signin',
   '/auth/signup',
@@ -152,9 +154,10 @@ const publicRoutes = [
   '/auth/reset-password',
   '/auth/error', // T9: SSO / verification failure landing page
   '/api/integrations/greenhouse/webhook', // T15: HMAC-verified receiver, no session
+  '/api/webhooks/time-tracker', // M4: HMAC-verified external time tracker receiver
   '/api/inngest', // T14: Inngest register/invoke (request-signature verified by the serve handler)
 ];
-const publicPrefixes = ['/api/auth/', '/api/health', '/_next/', '/uploads/', '/Logos/', '/favicon', '/interview', '/reports/shared'];
+const publicPrefixes = ['/api/auth/', '/api/explore/', '/api/health', '/_next/', '/uploads/', '/Logos/', '/favicon', '/interview', '/reports/shared'];
 
 // Route group → allowed roles mapping (deny-by-default for page routes)
 const ROUTE_ROLE_MAP: Record<string, string[]> = {
@@ -176,6 +179,8 @@ const ROUTE_ROLE_MAP: Record<string, string[]> = {
   '/passive-profiles':['recruiter'],
   '/settings':  ['recruiter', 'hiring_manager', 'candidate'],
   '/recruiter': ['recruiter'],
+  '/forge':     ['recruiter', 'hiring_manager', 'admin'],
+  '/contracts': ['recruiter', 'hiring_manager', 'admin'],
 };
 
 function getRoleHomePage(role: string): string {

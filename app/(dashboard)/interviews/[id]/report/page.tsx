@@ -108,6 +108,9 @@ export default async function ReportPage({
           transcript={interview.transcript as any}
           integrityEvents={interview.integrityEvents as any}
           interviewId={interview.id}
+          retakeCount={interview.retakeCount}
+          reusableCredentialKey={interview.reusableCredentialKey}
+          tooShortFlag={interview.tooShortFlag}
       />
     </>
   );
