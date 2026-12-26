@@ -127,6 +127,12 @@ describe("REM-2: Thin I/O Terminal — Return type is I/O only", () => {
     "startInterview",
     "endInterview",
     "sendTextMessage",
+    // Multimodal thin-I/O WebSocket senders (code context + JPEG vision frames)
+    "sendContextUpdate",
+    "sendVideoFrame",
+    // Thin-I/O WebAudio outputs (dual-audio recording + FFT studio orb visualization)
+    "ariaAudioStream",
+    "ariaAnalyserNode",
     "toggleMic",
     "reconnect",
     "retryVoice",

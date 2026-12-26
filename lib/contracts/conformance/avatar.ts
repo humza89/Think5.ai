@@ -24,11 +24,21 @@ export async function runAvatarProviderConformance(factory: () => AvatarProvider
       audioSource: "relay",
     });
     if (!session.sessionId) violations.push("createSession must return a sessionId");
-    if (session.transport !== "webrtc" && session.transport !== "none") violations.push("transport must be webrtc or none");
+    if (session.transport !== "webrtc" && session.transport !== "room" && session.transport !== "none") {
+      violations.push("transport must be webrtc, room, or none");
+    }
     if (session.transport === "none" && !session.degraded) violations.push("transport none must be reported as degraded");
     if (session.degraded && !session.degradedReason) violations.push("degraded sessions must carry a reason");
 
     await provider.feedAudio(session.sessionId, new Uint8Array([1, 2, 3]));
+    if (provider.startSession) {
+      await provider.startSession(session.sessionId, "v=0\r\no=...");
+      await provider.startSession("unknown-session", "v=0\r\no=...");
+    }
+    if (provider.sendText) {
+      await provider.sendText(session.sessionId, "Hello test");
+      await provider.sendText("unknown-session", "Hello unknown");
+    }
     await provider.interrupt(session.sessionId);
     await provider.end(session.sessionId);
     // After end, and for unknown ids, the provider must stay quiet.

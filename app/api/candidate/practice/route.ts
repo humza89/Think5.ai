@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
         type: type as "TECHNICAL" | "BEHAVIORAL" | "DOMAIN_EXPERT" | "LANGUAGE" | "CASE_STUDY",
         status: "PENDING",
         isPractice: true,
-        voiceProvider: "text-sse",
+        voiceProvider: "gemini-live",
         accessToken,
         accessTokenExpiresAt: expiresAt,
       },

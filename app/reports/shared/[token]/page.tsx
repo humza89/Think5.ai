@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { verifyReportShareCookie, extractClientIp } from "@/lib/report-share-cookie";
 import { createHash } from "crypto";
 import { InterviewReportViewer } from "@/components/interview/InterviewReportViewer";
+import { getSignedPlaybackUrl } from "@/lib/media-storage";
 import { EmailVerificationGate } from "@/components/reports/EmailVerificationGate";
 
 export const dynamic = "force-dynamic";
@@ -146,6 +147,15 @@ export default async function SharedReportPage({
     },
   }).catch(() => {});
 
+  // Resolve signed R2 playback URL so hiring companies can watch the recorded interview video
+  let playbackUrl: string | undefined = report.interview.recordingUrl || report.interview.videoUrl || undefined;
+  try {
+    const signed = await getSignedPlaybackUrl(report.interview.id, 3600);
+    if (signed) playbackUrl = signed;
+  } catch {
+    // Fallback when R2 is not configured
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b no-print">
@@ -196,6 +206,10 @@ export default async function SharedReportPage({
           interviewDate={report.interview.createdAt.toISOString()}
           transcript={report.interview.transcript as any}
           integrityEvents={report.interview.integrityEvents as any}
+          recordingUrl={playbackUrl}
+          retakeCount={report.interview.retakeCount}
+          reusableCredentialKey={report.interview.reusableCredentialKey}
+          tooShortFlag={report.interview.tooShortFlag}
         />
       </main>
 

@@ -10,17 +10,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
+import { createCompositeStream } from "./useCompositeRecorder";
 
-interface UseMediaRecordingOptions {
+export interface UseMediaRecordingOptions {
   interviewId: string;
   accessToken: string;
   stream: MediaStream | null;
+  ariaAudioStream?: MediaStream | null;
+  screenShareStream?: MediaStream | null;
   chunkIntervalMs?: number;
 }
 
-interface UseMediaRecordingReturn {
+export interface UseMediaRecordingReturn {
   isRecording: boolean;
   recordingWarning: boolean;
+  recordingStartedAtMs: number | null;
   startRecording: () => void;
   stopRecording: () => void;
   finalizeRecording: (durationSeconds: number) => Promise<void>;
@@ -30,12 +34,16 @@ export function useMediaRecording({
   interviewId,
   accessToken,
   stream,
+  ariaAudioStream,
+  screenShareStream,
   chunkIntervalMs = 2000,
 }: UseMediaRecordingOptions): UseMediaRecordingReturn {
   const [isRecording, setIsRecording] = useState(false);
   const [recordingWarning, setRecordingWarning] = useState(false);
+  const [recordingStartedAtMs, setRecordingStartedAtMs] = useState<number | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const compositeCleanupRef = useRef<(() => void) | null>(null);
   const chunkCountRef = useRef(0);
   const failedChunksRef = useRef(0);
 
@@ -105,17 +113,29 @@ export function useMediaRecording({
   );
 
   const startRecording = useCallback(() => {
-    if (!stream) return;
+    // Use composite stream if ariaAudioStream or screenShareStream is provided, otherwise fall back to stream directly
+    const composite = createCompositeStream({
+      webcamStream: stream,
+      ariaAudioStream,
+      screenShareStream,
+    });
+    compositeCleanupRef.current = composite.cleanup;
+    const activeStream = composite.stream || stream;
+
+    if (!activeStream) {
+      composite.cleanup();
+      return;
+    }
 
     try {
       let recorder: MediaRecorder;
       try {
-        recorder = new MediaRecorder(stream, {
+        recorder = new MediaRecorder(activeStream, {
           mimeType: "video/webm;codecs=vp9",
           videoBitsPerSecond: 1_500_000, // 1.5 Mbps — ~50% smaller files at 720p
         });
       } catch {
-        recorder = new MediaRecorder(stream);
+        recorder = new MediaRecorder(activeStream);
       }
 
       recorder.ondataavailable = async (event) => {
@@ -127,15 +147,21 @@ export function useMediaRecording({
 
       recorder.start(chunkIntervalMs);
       mediaRecorderRef.current = recorder;
+      setRecordingStartedAtMs(Date.now());
       setIsRecording(true);
     } catch {
+      composite.cleanup();
       console.error("[MediaRecording] Failed to start recording");
     }
-  }, [stream, chunkIntervalMs, uploadChunk]);
+  }, [stream, ariaAudioStream, screenShareStream, chunkIntervalMs, uploadChunk]);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current?.state === "recording") {
       mediaRecorderRef.current.stop();
+    }
+    if (compositeCleanupRef.current) {
+      compositeCleanupRef.current();
+      compositeCleanupRef.current = null;
     }
     setIsRecording(false);
   }, []);
@@ -266,6 +292,7 @@ export function useMediaRecording({
   return {
     isRecording,
     recordingWarning,
+    recordingStartedAtMs,
     startRecording,
     stopRecording,
     finalizeRecording,

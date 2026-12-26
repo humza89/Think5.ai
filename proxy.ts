@@ -59,6 +59,7 @@ const TOKEN_AUTH_PATTERNS = [
   /^\/api\/interviews\/[^/]+\/screen-capture/, // Screen capture uses Bearer token
   /^\/api\/interviews\/[^/]+\/whiteboard/, // Whiteboard auto-save uses interview session/token
   /^\/api\/interviews\/[^/]+\/avatar-session/, // Avatar session init uses interview session/token
+  /^\/api\/interviews\/[^/]+\/code-run/, // Live code execution uses interview session/token
   /^\/api\/interviews\/accept/, // Uses invitation token
 ];
 

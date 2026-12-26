@@ -6,6 +6,9 @@ import { sendCandidateFeedbackEmail } from "@/lib/email/candidate-feedback";
 import { computeEvidenceHash } from "@/lib/evidence-hash";
 import { logAIUsage } from "@/lib/ai-usage";
 import { normalizeScore, updateNormalizationParams } from "@/lib/score-normalizer";
+import { upsertCandidateCredential } from "@/lib/interview-reuse";
+import { anchorEvidenceHighlights, formatVideoOffset } from "@/lib/report-timestamps";
+import { inngest } from "@/inngest/client";
 import { logger } from "@/lib/logger";
 import * as Sentry from "@sentry/nextjs";
 
@@ -296,7 +299,11 @@ export async function generateReportInBackground(
         headline: reportData.headline,
         riskSignals: reportData.riskSignals as any,
         hypothesisOutcomes: reportData.hypothesisOutcomes as any,
-        evidenceHighlights: reportData.evidenceHighlights as any,
+        evidenceHighlights: anchorEvidenceHighlights(
+          reportData.evidenceHighlights,
+          interview.transcript as Array<{ role?: string; content?: string; timestamp?: string }>,
+          interview.startedAt || interview.createdAt
+        ) as any,
         jobMatchScore: reportData.jobMatchScore,
         requirementMatches: reportData.requirementMatches as any,
         environmentFitNotes: reportData.environmentFitNotes,
@@ -532,6 +539,40 @@ export async function generateReportInBackground(
         ariaOverallScore: overallScore,
       },
     });
+
+    // M1/M3: Persist reusable vetted credential on candidate profile & trigger instant-offer evaluation
+    try {
+      const credKey =
+        (interview as { reusableCredentialKey?: string | null }).reusableCredentialKey ||
+        (interview.job?.title
+          ? interview.job.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")
+          : `aria_${interview.type.toLowerCase()}`);
+      if (typeof overallScore === "number") {
+        await upsertCandidateCredential({
+          candidateId: interview.candidateId,
+          credentialKey: credKey,
+          sourceType: "INTERVIEW",
+          interviewId,
+          score: overallScore,
+          passingScore: 70,
+          retakeCount: (interview as { retakeCount?: number }).retakeCount ?? 0,
+          metadata: {
+            recommendation: reportData.recommendation,
+            jobTitle: interview.job?.title ?? null,
+          },
+        });
+      }
+      if (interview.jobId) {
+        inngest
+          .send({
+            name: "vetting/completed",
+            data: { candidateId: interview.candidateId, jobId: interview.jobId },
+          })
+          .catch(() => {});
+      }
+    } catch (credErr) {
+      logger.warn("Non-critical credential upsert failed after report generation", credErr as Record<string, unknown>);
+    }
 
     // Send notification emails (non-blocking — don't fail if email fails)
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";

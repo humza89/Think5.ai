@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 import { requireInterviewAccess, AuthError, getAuthenticatedUser } from "@/lib/auth";
 import { InterviewReportViewer } from "@/components/interview/InterviewReportViewer";
+import { getSignedPlaybackUrl } from "@/lib/media-storage";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +59,15 @@ export default async function ReportPage({
 
   const report = interview.report;
 
+  // Resolve signed R2 playback URL so hiring companies can watch the recorded interview video
+  let playbackUrl: string | undefined = interview.recordingUrl || interview.videoUrl || undefined;
+  try {
+    const signed = await getSignedPlaybackUrl(interview.id, 3600);
+    if (signed) playbackUrl = signed;
+  } catch {
+    // Fallback to stored recordingUrl when R2 isn't configured locally
+  }
+
   return (
     <>
       <div className="mb-6 no-print">
@@ -108,6 +118,7 @@ export default async function ReportPage({
           transcript={interview.transcript as any}
           integrityEvents={interview.integrityEvents as any}
           interviewId={interview.id}
+          recordingUrl={playbackUrl}
           retakeCount={interview.retakeCount}
           reusableCredentialKey={interview.reusableCredentialKey}
           tooShortFlag={interview.tooShortFlag}

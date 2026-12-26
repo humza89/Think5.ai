@@ -75,6 +75,12 @@ export interface VoiceInterviewConfig {
   onTranscriptUpdate?: (transcript: TranscriptEntry[]) => void;
   onError?: (error: string) => void;
   onInterviewEnd?: () => void;
+  /** Optional PCM audio callback for real-time audio-driven video avatars (e.g. Simli). */
+  onAriaAudioChunk?: (pcmBytes: Uint8Array) => void;
+  /** Optional utterance callback for text-driven video avatars (e.g. HeyGen repeat). */
+  onAriaUtterance?: (text: string) => void;
+  /** Optional barge-in callback when candidate interrupts Aria. */
+  onBargeIn?: () => void;
 }
 
 export interface SessionSnapshot {
@@ -112,6 +118,14 @@ export interface UseVoiceInterviewReturn {
   startInterview: () => Promise<void>;
   endInterview: () => void;
   sendTextMessage: (text: string) => void;
+  /** Stream live workspace context (e.g., code snapshot + test output) to Gemini Live without polluting spoken transcript. */
+  sendContextUpdate: (text: string) => boolean;
+  /** Stream a base64 JPEG frame (Whiteboard or Screen Share) to Gemini Live native multimodal vision. */
+  sendVideoFrame: (base64Jpeg: string) => boolean;
+  /** Live MediaStream carrying Aria's WebAudio output for dual-audio composite recording. */
+  ariaAudioStream: MediaStream | null;
+  /** Live WebAudio AnalyserNode for real-time FFT Studio Orb visualization. */
+  ariaAnalyserNode: AnalyserNode | null;
   toggleMic: () => void;
   isMicEnabled: boolean;
   reconnect: () => Promise<void>;
@@ -142,7 +156,17 @@ async function fetchVoiceStatus(): Promise<"ok" | "degraded" | "down" | "unknown
 export function useVoiceInterview(
   config: VoiceInterviewConfig
 ): UseVoiceInterviewReturn {
-  const { interviewId, accessToken, onStateChange, onTranscriptUpdate, onError, onInterviewEnd } = config;
+  const {
+    interviewId,
+    accessToken,
+    onStateChange,
+    onTranscriptUpdate,
+    onError,
+    onInterviewEnd,
+    onAriaAudioChunk,
+    onAriaUtterance,
+    onBargeIn,
+  } = config;
   // T12: last x-request-id echoed by the proxy on voice-init (Support ID; forwarded to the relay).
   const lastRequestIdRef = useRef<string>("");
   const [lastRequestId, setLastRequestId] = useState<string>("");
@@ -179,6 +203,17 @@ export function useVoiceInterview(
   // T11: set when the relay announces a deploy drain; a close inside this window is a planned restart.
   const relayDrainingUntilRef = useRef<number>(0);
   const [micIsSilent, setMicIsSilent] = useState(false);
+  const [ariaAudioStream, setAriaAudioStream] = useState<MediaStream | null>(null);
+  const [ariaAnalyserNode, setAriaAnalyserNode] = useState<AnalyserNode | null>(null);
+
+  const ariaOutputCtxRef = useRef<AudioContext | null>(null);
+  const ariaGainRef = useRef<GainNode | null>(null);
+  const onAriaAudioChunkRef = useRef(onAriaAudioChunk);
+  const onAriaUtteranceRef = useRef(onAriaUtterance);
+  const onBargeInRef = useRef(onBargeIn);
+  useEffect(() => { onAriaAudioChunkRef.current = onAriaAudioChunk; }, [onAriaAudioChunk]);
+  useEffect(() => { onAriaUtteranceRef.current = onAriaUtterance; }, [onAriaUtterance]);
+  useEffect(() => { onBargeInRef.current = onBargeIn; }, [onBargeIn]);
 
   // Mirror aiState in a ref so audio processor callback can read it
   const aiStateRef = useRef<AISpeakingState>(aiState);
@@ -375,12 +410,42 @@ export function useVoiceInterview(
     const ctx = audioContextRef.current;
     if (!ctx) return;
 
+    // Lazily attach Aria's GainNode + AnalyserNode + MediaStreamAudioDestinationNode for this AudioContext
+    if (ariaOutputCtxRef.current !== ctx || !ariaGainRef.current) {
+      ariaOutputCtxRef.current = ctx;
+      const gain = ctx.createGain();
+      gain.gain.value = 1;
+      gain.connect(ctx.destination);
+
+      try {
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.8;
+        gain.connect(analyser);
+        setAriaAnalyserNode(analyser);
+      } catch {
+        // Analyser unavailable in non-standard AudioContext
+      }
+
+      try {
+        if (typeof ctx.createMediaStreamDestination === "function") {
+          const dest = ctx.createMediaStreamDestination();
+          gain.connect(dest);
+          setAriaAudioStream(dest.stream);
+        }
+      } catch {
+        // MediaStreamAudioDestinationNode unavailable
+      }
+
+      ariaGainRef.current = gain;
+    }
+
     const buffer = ctx.createBuffer(1, audioData.length, 24000);
     buffer.copyToChannel(new Float32Array(audioData), 0);
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(ctx.destination);
+    source.connect(ariaGainRef.current || ctx.destination);
 
     // Schedule gaplessly: each chunk starts exactly when the previous ends
     const now = ctx.currentTime;
@@ -545,8 +610,19 @@ export function useVoiceInterview(
               const inlineData = part.inlineData as Record<string, unknown> | undefined;
               if (inlineData?.data) {
                 setAiState("speaking");
-                const audioData = base64ToFloat32(inlineData.data as string);
+                const b64 = inlineData.data as string;
+                const audioData = base64ToFloat32(b64);
                 scheduleAudioChunk(audioData);
+                if (onAriaAudioChunkRef.current) {
+                  try {
+                    const bin = window.atob(b64);
+                    const rawBytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) rawBytes[i] = bin.charCodeAt(i);
+                    onAriaAudioChunkRef.current(rawBytes);
+                  } catch {
+                    // Ignore malformed audio chunk for optional avatar sink
+                  }
+                }
               }
 
               // Text transcript — accumulate into current turn (modelTurn text is rare for native audio)
@@ -590,6 +666,7 @@ export function useVoiceInterview(
         if (serverContent.turnComplete) {
           if (currentTurnTextRef.current.trim()) {
             let finalText = currentTurnTextRef.current.trim();
+            onAriaUtteranceRef.current?.(finalText);
             let shouldRender = true; // N1: gate rendering on server validation
 
             // Turn-commit protocol: commit AI turn to server for validation
@@ -713,6 +790,7 @@ export function useVoiceInterview(
         // Interrupted — reset scheduled playback time so new audio starts immediately
         if (serverContent.interrupted) {
           nextPlayTimeRef.current = 0;
+          onBargeInRef.current?.();
           // FIX-1: Preserve partial turn instead of discarding
           if (currentTurnTextRef.current.trim()) {
             // N4: Persist interrupted fragment to server (non-blocking)
@@ -2080,6 +2158,35 @@ export function useVoiceInterview(
     ]);
   }, []);
 
+  const sendContextUpdate = useCallback((text: string): boolean => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    ws.send(JSON.stringify({
+      clientContent: {
+        turns: [{ role: "user", parts: [{ text }] }],
+        turnComplete: false,
+      },
+    }));
+    return true;
+  }, []);
+
+  const sendVideoFrame = useCallback((base64Jpeg: string): boolean => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    const cleanData = base64Jpeg.replace(/^data:image\/\w+;base64,/, "");
+    ws.send(JSON.stringify({
+      realtimeInput: {
+        mediaChunks: [
+          {
+            mimeType: "image/jpeg",
+            data: cleanData,
+          },
+        ],
+      },
+    }));
+    return true;
+  }, []);
+
   const toggleMic = useCallback(() => {
     setIsMicEnabled((prev) => {
       const newState = !prev;
@@ -2599,6 +2706,10 @@ export function useVoiceInterview(
     startInterview,
     endInterview,
     sendTextMessage,
+    sendContextUpdate,
+    sendVideoFrame,
+    ariaAudioStream,
+    ariaAnalyserNode,
     toggleMic,
     isMicEnabled,
     reconnect,

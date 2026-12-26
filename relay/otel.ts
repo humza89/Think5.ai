@@ -23,6 +23,8 @@ export const relayMetrics = {
   bufferOverflowsTotal: meter.createCounter("relay_buffer_overflows_total", { description: "Client frames dropped while upstream was down" }),
   messagesTotal: meter.createCounter("relay_messages_total", { description: "Frames relayed in either direction" }),
   bytesTotal: meter.createCounter("relay_bytes_total", { description: "Bytes relayed in either direction", unit: "By" }),
+  visionFramesTotal: meter.createCounter("relay_vision_frames_total", { description: "Vision frames forwarded to Gemini Live" }),
+  contextUpdatesTotal: meter.createCounter("relay_context_updates_total", { description: "Context updates forwarded to Gemini Live" }),
   drainStartedTotal: meter.createCounter("relay_drain_started_total", { description: "SIGTERM drains started" }),
   drainForceTerminatedTotal: meter.createCounter("relay_drain_force_terminated_total", { description: "Sessions cut at drain timeout" }),
   geminiConnectTimeoutsTotal: meter.createCounter("relay_gemini_connect_timeouts_total", { description: "Upstream sockets that never opened" }),

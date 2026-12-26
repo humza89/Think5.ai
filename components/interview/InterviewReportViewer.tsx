@@ -22,7 +22,12 @@ import {
   Lightbulb,
   TrendingUp,
   Briefcase,
+  Video,
+  CheckCircle2,
+  Code2,
+  FileCode,
 } from "lucide-react";
+import Link from "next/link";
 import { apiFetch } from "@/lib/api-client";
 
 interface SkillRating {
@@ -76,6 +81,12 @@ interface RequirementMatch {
   evidence: string;
 }
 
+interface CodeArtifact {
+  language: string;
+  code: string;
+  testOutput?: string;
+}
+
 interface MemoryDimensionScore {
   score: number;
   verdict: "PASS" | "RISK" | "FAIL";
@@ -127,6 +138,8 @@ interface ReportData {
   requirementMatches: RequirementMatch[] | null;
   environmentFitNotes: string | null;
   memoryIntegrityScorecard: MemoryIntegrityScorecard | null;
+  codeSnapshot?: CodeArtifact | null;
+  whiteboardUrl?: string | null;
 }
 
 interface InterviewReportViewerProps {
@@ -142,6 +155,8 @@ interface InterviewReportViewerProps {
   retakeCount?: number;
   reusableCredentialKey?: string | null;
   tooShortFlag?: boolean;
+  codeSnapshot?: CodeArtifact | null;
+  whiteboardUrl?: string | null;
 }
 
 export function InterviewReportViewer({
@@ -157,6 +172,8 @@ export function InterviewReportViewer({
   retakeCount,
   reusableCredentialKey,
   tooShortFlag,
+  codeSnapshot: propsCodeSnapshot,
+  whiteboardUrl: propsWhiteboardUrl,
 }: InterviewReportViewerProps) {
   const [shareLoading, setShareLoading] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
@@ -244,6 +261,29 @@ export function InterviewReportViewer({
               recommendation={report.recommendation}
               size="lg"
             />
+          )}
+          {/* Watch Recorded Interview Video */}
+          {recordingUrl && (
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => {
+                videoRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+              className="no-print bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
+              <Video className="w-4 h-4 mr-2" />
+              Watch Recording
+            </Button>
+          )}
+          {/* Hire / Issue Offer */}
+          {interviewId && (
+            <Link href="/contracts" className="no-print">
+              <Button variant="outline" size="sm" className="border-emerald-600/40 text-emerald-700 hover:bg-emerald-50">
+                <CheckCircle2 className="w-4 h-4 mr-2" />
+                Hire / Issue Offer
+              </Button>
+            </Link>
           )}
           {/* F2: Share Report */}
           {interviewId && (
@@ -436,12 +476,69 @@ export function InterviewReportViewer({
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {report.technicalSkills.map((skill, i) => (
-                <SkillCard key={i} skill={skill} />
+                <div
+                  key={i}
+                  onClick={() => {
+                    if (recordingUrl && (skill as any).timestamp) {
+                      const secs = parseTimestampToSeconds((skill as any).timestamp);
+                      seekToTimestamp(secs);
+                    }
+                  }}
+                  className={recordingUrl && (skill as any).timestamp ? "cursor-pointer transition-transform hover:scale-[1.01]" : undefined}
+                >
+                  <SkillCard skill={skill} />
+                </div>
               ))}
             </div>
           </CardContent>
         </Card>
       )}
+
+      {/* Code & Whiteboard Artifacts Card */}
+      {(() => {
+        const artifactCode = propsCodeSnapshot || (report as any).codeSnapshot;
+        const artifactBoard = propsWhiteboardUrl || (report as any).whiteboardUrl;
+        if (!artifactCode && !artifactBoard) return null;
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Code2 className="w-5 h-5 text-indigo-600" />
+                Code & Whiteboard Artifacts
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {artifactCode && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="outline" className="flex items-center gap-1 font-mono text-xs">
+                      <FileCode className="w-3.5 h-3.5" />
+                      {artifactCode.language || "typescript"}
+                    </Badge>
+                  </div>
+                  <pre className="p-4 bg-gray-950 text-gray-100 rounded-lg text-xs font-mono overflow-x-auto">
+                    <code>{artifactCode.code}</code>
+                  </pre>
+                  {artifactCode.testOutput && (
+                    <div className="mt-2 p-3 bg-gray-50 border rounded-lg text-xs font-mono">
+                      <span className="font-semibold text-gray-700 block mb-1">Test Output:</span>
+                      <pre className="text-gray-600 whitespace-pre-wrap">{artifactCode.testOutput}</pre>
+                    </div>
+                  )}
+                </div>
+              )}
+              {artifactBoard && (
+                <div className="space-y-2 mt-4">
+                  <p className="text-sm font-medium text-gray-700">Whiteboard Snapshot</p>
+                  <div className="border rounded-lg p-2 bg-gray-50 overflow-hidden">
+                    <img src={artifactBoard} alt="Whiteboard Snapshot" className="w-full h-auto rounded object-contain max-h-96" />
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* Soft Skills */}
       {report.softSkills && report.softSkills.length > 0 && (
@@ -597,10 +694,19 @@ export function InterviewReportViewer({
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {report.evidenceHighlights.map((e, i) => (
+              {report.evidenceHighlights.map((e: any, i) => (
                 <div
                   key={i}
+                  onClick={() => {
+                    if (recordingUrl && e.timestamp) {
+                      const secs = parseTimestampToSeconds(e.timestamp);
+                      seekToTimestamp(secs);
+                      videoRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }
+                  }}
                   className={`flex items-start gap-3 text-sm rounded-lg px-3 py-2 ${
+                    recordingUrl && e.timestamp ? "cursor-pointer hover:shadow-sm transition-shadow" : ""
+                  } ${
                     e.type === "strength" ? "bg-green-50 border border-green-200" :
                     e.type === "impressive" ? "bg-purple-50 border border-purple-200" :
                     e.type === "concern" ? "bg-amber-50 border border-amber-200" :
@@ -618,14 +724,37 @@ export function InterviewReportViewer({
                      e.type === "concern" ? "!" : "\u26A0"}
                   </span>
                   <div className="flex-1">
-                    <Badge variant="outline" className="text-xs mb-1">
-                      {e.type}
-                    </Badge>
+                    <div className="flex items-center gap-2 mb-1">
+                      <Badge variant="outline" className="text-xs">
+                        {e.type}
+                      </Badge>
+                      {e.depthRating && (
+                        <Badge
+                          variant="outline"
+                          className={`text-xs ${
+                            e.depthRating === "Principal" ? "border-purple-300 text-purple-700 bg-purple-50" :
+                            e.depthRating === "Practical" ? "border-blue-300 text-blue-700 bg-blue-50" :
+                            "border-gray-300 text-gray-700 bg-gray-50"
+                          }`}
+                        >
+                          {e.depthRating}
+                        </Badge>
+                      )}
+                      {e.timestamp && (
+                        <span className="text-xs font-mono text-gray-500 bg-white/60 px-1.5 py-0.5 rounded border">
+                          {e.timestamp}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-gray-700">{e.summary}</p>
+                    {e.quote && (
+                      <p className="text-xs text-gray-500 italic mt-1">&ldquo;{e.quote}&rdquo;</p>
+                    )}
                   </div>
                   {e.transcriptRange && transcript && (
                     <button
-                      onClick={() => {
+                      onClick={(ev) => {
+                        ev.stopPropagation();
                         setHighlightedRange(e.transcriptRange!);
                         transcriptSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                       }}
@@ -706,14 +835,23 @@ export function InterviewReportViewer({
                   {integrityEvents.map((event, i) => (
                     <div
                       key={i}
-                      className="flex items-center gap-3 text-sm bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"
+                      onClick={() => {
+                        if (recordingUrl && (event as any).timestamp) {
+                          const secs = parseTimestampToSeconds((event as any).timestamp);
+                          seekToTimestamp(secs);
+                          videoRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }
+                      }}
+                      className={`flex items-center gap-3 text-sm bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 ${
+                        recordingUrl && (event as any).timestamp ? "cursor-pointer hover:bg-amber-100 transition-colors" : ""
+                      }`}
                     >
                       <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
                       <span className="text-gray-700">
                         {event.description}
                       </span>
-                      <span className="text-gray-400 text-xs ml-auto">
-                        {new Date(event.timestamp).toLocaleTimeString()}
+                      <span className="text-gray-400 text-xs ml-auto font-mono">
+                        {(event as any).timestamp && /^\d{1,3}:\d{2}$/.test((event as any).timestamp) ? (event as any).timestamp : new Date(event.timestamp).toLocaleTimeString()}
                       </span>
                     </div>
                   ))}

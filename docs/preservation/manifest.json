@@ -43,6 +43,22 @@
       ]
     },
     {
+      "file": "lib/contracts/code-runner.ts",
+      "interfaces": [
+        "CodeRunner"
+      ],
+      "implementations": [
+        "InMemoryCodeRunner"
+      ],
+      "types": [
+        "CodeRunRequest",
+        "CodeRunResult",
+        "CodeTestCase",
+        "CodeTestResult",
+        "SupportedLanguage"
+      ]
+    },
+    {
       "file": "lib/contracts/entitlements.ts",
       "interfaces": [
         "EntitlementDecision",
@@ -2040,6 +2056,14 @@
     {
       "route": "/api/interviews/[id]/avatar-session",
       "file": "app/api/interviews/[id]/avatar-session/route.ts",
+      "methods": [
+        "POST",
+        "PUT"
+      ]
+    },
+    {
+      "route": "/api/interviews/[id]/code-run",
+      "file": "app/api/interviews/[id]/code-run/route.ts",
       "methods": [
         "POST"
       ]

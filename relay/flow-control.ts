@@ -22,6 +22,81 @@ export type FlowLevel = "normal" | "slow" | "pause";
 export const FLOW_SLOW_THRESHOLD = 0.5;
 export const FLOW_PAUSE_THRESHOLD = 0.8;
 
+export type RelayMessageCategory = "vision_frame" | "context_update" | "audio" | "other";
+
+/**
+ * Pure classifier for client relay messages.
+ * Categorizes client messages into vision_frame, context_update, audio, or other.
+ * - realtimeInput.mediaChunks containing image/jpeg or image/* -> "vision_frame"
+ * - realtimeInput.mediaChunks containing audio/pcm (or audio/*) -> "audio"
+ * - clientContent with turnComplete: false -> "context_update"
+ * - invalid JSON / anything else -> "other" (never throws)
+ */
+export function classifyClientRelayMessage(raw: string | Buffer): RelayMessageCategory {
+  try {
+    const text = typeof raw === "string" ? raw : raw.toString("utf8");
+    const parsed = JSON.parse(text);
+
+    // Check for realtimeInput / mediaChunks
+    if (parsed && typeof parsed === "object") {
+      // Format 1: { realtimeInput: { mediaChunks: [ { mimeType: "image/jpeg", data: "..." }, ... ] } }
+      const realtimeInput = parsed.realtimeInput || parsed.clientContent?.turns?.[0]?.parts; // handle variations or check direct
+      
+      // Let's check direct realtimeInput
+      if (parsed.realtimeInput && Array.isArray(parsed.realtimeInput.mediaChunks)) {
+        for (const chunk of parsed.realtimeInput.mediaChunks) {
+          const mime = typeof chunk?.mimeType === "string" ? chunk.mimeType.toLowerCase() : "";
+          if (mime.startsWith("image/")) {
+            return "vision_frame";
+          }
+          if (mime.startsWith("audio/")) {
+            return "audio";
+          }
+        }
+      }
+
+      // Format 2: direct mediaChunks or parts in root or clientContent
+      const chunks = parsed.mediaChunks || parsed.parts;
+      if (Array.isArray(chunks)) {
+        for (const chunk of chunks) {
+          const mime = typeof chunk?.mimeType === "string" ? chunk.mimeType.toLowerCase() : "";
+          if (mime.startsWith("image/")) {
+            return "vision_frame";
+          }
+          if (mime.startsWith("audio/")) {
+            return "audio";
+          }
+        }
+      }
+
+      // Check for clientContent with turnComplete: false (or turns)
+      if (parsed.clientContent) {
+        const cc = parsed.clientContent;
+        if (cc.turnComplete === false) {
+          return "context_update";
+        }
+        if (Array.isArray(cc.turns)) {
+          for (const turn of cc.turns) {
+            if (turn?.turnComplete === false) {
+              return "context_update";
+            }
+          }
+        }
+        return "context_update"; // general clientContent context update
+      }
+
+      // Also check top-level turnComplete: false
+      if (parsed.turnComplete === false) {
+        return "context_update";
+      }
+    }
+
+    return "other";
+  } catch {
+    return "other";
+  }
+}
+
 export interface RelayFlowFrame {
   type: "relay.flow";
   level: FlowLevel;

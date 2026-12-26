@@ -26,7 +26,7 @@ import { URL } from "url";
 import * as Sentry from "@sentry/node";
 import { relayMetrics, startRelayTelemetry } from "./otel";
 import { CircuitBreaker } from "./circuit-breaker";
-import { buildDegradedFrame, buildFlowFrame, flowLevelFor, type FlowLevel } from "./flow-control";
+import { buildDegradedFrame, buildFlowFrame, flowLevelFor, classifyClientRelayMessage, type FlowLevel } from "./flow-control";
 
 // ── Task 32: Sentry initialization ───────────────────────────────────
 //
@@ -148,6 +148,8 @@ interface RelayMetrics {
   geminiReconnects: number;
   geminiReconnectFailures: number;
   bufferOverflows: number;
+  visionFramesForwarded: number;
+  contextUpdatesForwarded: number;
   // T11 health signals
   bufferedMessages: number;
   geminiConnectTimeouts: number;
@@ -165,6 +167,8 @@ const metrics: RelayMetrics = {
   geminiReconnects: 0,
   geminiReconnectFailures: 0,
   bufferOverflows: 0,
+  visionFramesForwarded: 0,
+  contextUpdatesForwarded: 0,
   bufferedMessages: 0,
   geminiConnectTimeouts: 0,
   geminiSetupTimeouts: 0,
@@ -232,6 +236,8 @@ const httpServer = createServer(
           geminiReconnects: metrics.geminiReconnects,
           geminiReconnectFailures: metrics.geminiReconnectFailures,
           bufferOverflows: metrics.bufferOverflows,
+          visionFramesForwarded: metrics.visionFramesForwarded,
+          contextUpdatesForwarded: metrics.contextUpdatesForwarded,
           circuitBreaker: { state: geminiBreaker.getState(), recentFailures: geminiBreaker.getFailureCount() },
           uptimeSeconds: Math.round(process.uptime()),
           memoryMB: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
@@ -585,10 +591,17 @@ wss.on("connection", (clientWs: WebSocket, req: IncomingMessage) => {
     resetIdle();
 
     if (geminiAlive && !isReconnecting) {
+      const category = classifyClientRelayMessage(data);
+      if (category === "vision_frame") {
+        metrics.visionFramesForwarded++;
+        relayMetrics.visionFramesTotal.add(1);
+      } else if (category === "context_update") {
+        metrics.contextUpdatesForwarded++;
+        relayMetrics.contextUpdatesTotal.add(1);
+      }
       geminiWs.send(data);
       if (isSetupFrame(data)) armSetupWatchdog(geminiWs);
     } else {
-      // Buffer during initial connect OR reconnect (cap at limit)
       if (messageBuffer.length < MESSAGE_BUFFER_LIMIT) {
         messageBuffer.push(data);
         metrics.bufferedMessages++;
