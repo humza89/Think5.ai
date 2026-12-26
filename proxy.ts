@@ -155,6 +155,10 @@ const publicRoutes = [
   '/auth/forgot-password',
   '/auth/reset-password',
   '/auth/error', // T9: SSO / verification failure landing page
+  // Crawler files: exact paths only, so crawlers are not redirected to sign-in.
+  '/llms.txt',
+  '/robots.txt',
+  '/sitemap.xml',
   '/api/integrations/greenhouse/webhook', // T15: HMAC-verified receiver, no session
   '/api/webhooks/time-tracker', // M4: HMAC-verified external time tracker receiver
   '/api/inngest', // T14: Inngest register/invoke (request-signature verified by the serve handler)

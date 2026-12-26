@@ -1,0 +1,67 @@
+# Think5
+
+> Think5 is an AI recruiting platform and recruiting service for startups and enterprises hiring in IT and engineering, healthcare, finance, and construction. It sources candidates, screens them with Aria (its AI interviewer), ranks them with its Nexus matching engine, and runs a separate expert training-data business, Forge, for AI labs.
+
+## About
+Think5 combines AI recruiting software with a dedicated recruiting team led by industry practice heads who worked in the sectors they hire for. Rather than relying on resume keyword screening, Think5 conducts structured technical and behavioral interviews with Aria and ranks candidates on interview evidence, verified skills, and availability through Nexus. Alongside recruiting, Think5 operates Forge, a managed human-data platform delivering expert datasets to AI labs.
+
+## Services and Pricing
+- Startup recruiting (embedded talent team): flat monthly retainer, cancel any time — includes founder-calibrated interview rubric in week one, sourcing, Aria screening, compensation benchmarks, and offer support (custom quoted; no public price list)
+- Enterprise & industry recruiting: specialized practices for IT and engineering, healthcare, finance, and construction (custom quoted)
+- Aria (AI interviewer): live structured technical and behavioral interviews with adaptive follow-ups, proctoring, recordings, and side-by-side scored reports
+- Nexus (matching engine): ranks candidates on interview evidence, verified skills, compensation fit, and availability rather than resume keywords
+- Forge (AI training data for AI labs): RLHF, supervised fine-tuning (SFT), evaluation, red-teaming, and vision-language datasets produced by domain experts (physicians, nurses, lawyers, CPAs, analysts, PhDs, and senior engineers) with layered QA and delivery in the client's schema (pilot batch or project pricing via contact)
+
+## Contact
+- Email: contact@think5.ai
+- Contact form: https://www.think5.ai/contact
+- Website: https://www.think5.ai
+- LinkedIn: https://www.linkedin.com/company/think5-ai
+
+## Service Area
+Serves startups, enterprises, and AI research labs hiring across IT and engineering, healthcare, finance, and construction.
+
+## Key Facts
+- Industry-specific recruiting practices led by practice heads from IT and engineering, healthcare, finance, and construction
+- Role-specific interview rubrics, credential/license checks, and sourcing pools tailored to each sector
+- End-to-end hiring workflow: brief intake, candidate sourcing, Aria structured interviews, ranked shortlist with recordings and scored reports, scheduling, references, offers, and compliance (the client makes the final hiring decision)
+- Startup engagements run on a flat monthly retainer that can be cancelled any time
+- Forge turns vetted domain experts (physicians, nurses, lawyers, CPAs, analysts, PhDs, senior engineers) into managed AI training and evaluation datasets
+
+## What Makes Us Different
+Traditional agencies and job boards filter candidates by resume keywords, leaving hiring managers to spend hours on unvetted first-round calls. Think5 pairs sector-specific recruiting teams with Aria's structured live interviews and Nexus's evidence-based ranking, delivering a shortlist backed by recordings and scored rubrics—plus a flat cancel-anytime monthly retainer model for startups.
+
+## Frequently Asked Questions
+Q: How does Think5's recruiting process work?
+A: You brief Think5 on the role, candidates are sourced and interviewed by Aria using a role-specific rubric, and you receive a ranked shortlist with interview recordings and scored reports. Think5 also coordinates scheduling, references, offers, and compliance while you make the final hiring decision.
+
+Q: What industries does Think5 recruit for?
+A: IT and engineering, healthcare, finance, construction, and early-stage/growth startups (founding engineers, first go-to-market hires, operations, product, and head-of roles).
+
+Q: How is Think5 priced?
+A: Think5 does not publish a public price list. Startup recruiting is offered on a flat monthly retainer that can be cancelled any time, and enterprise recruiting and Forge AI data projects are quoted based on scope via https://www.think5.ai/contact.
+
+Q: What is Think5 Forge?
+A: Forge is Think5's AI training-data platform for AI labs, producing RLHF, supervised fine-tuning, evaluation, red-teaming, and vision-language datasets built by vetted domain experts with layered QA.
+
+## Core Pages
+- [Think5 home](https://www.think5.ai/): overview of Think5's AI recruiting platform, its industry practices and its AI training-data business
+- [Product](https://www.think5.ai/product): Aria the AI interviewer, Nexus the matching engine and Forge the data operations platform
+- [Aria, AI interviewer](https://www.think5.ai/product#aria): live structured technical and behavioural screens, industry rubrics, proctoring, scored reports and recordings
+- [Nexus, matching engine](https://www.think5.ai/product#nexus): matching candidates to roles on interview evidence, verified skills, compensation fit and availability
+- [Forge, data operations](https://www.think5.ai/product#forge): RLHF, SFT, red-teaming, evaluation and vision-language data pipelines with managed QA and delivery
+- [Recruitment by industry](https://www.think5.ai/recruitment): IT and engineering, healthcare, finance, construction and startup practices, with roles filled and the Aria rubric for each
+- [AI training data](https://www.think5.ai/ai-training): expert human data for AI labs, the expert network by domain, and how a pilot batch is scoped and delivered
+- [Team](https://www.think5.ai/about): leadership, recruiting practice leads, platform and research team, and how Think5 works
+- [Contact](https://www.think5.ai/contact): contact form and email for recruiting, AI training data, partnerships and research
+
+## Use Cases
+- [IT and engineering recruiting](https://www.think5.ai/recruitment): software, ML and data, DevOps and SRE, security, engineering management, product and design roles, with a live technical screen
+- [Healthcare recruiting](https://www.think5.ai/recruitment): nurses, allied health, clinicians, health IT and medical affairs, with licence and credential checks and scenario interviews
+- [Finance recruiting](https://www.think5.ai/recruitment): analysts, quants, accounting and FP&A, risk and compliance, with case-based screens and qualification checks
+- [Construction recruiting](https://www.think5.ai/recruitment): project managers, civil and structural engineers, estimators, quantity surveyors and site supervisors, with certification checks
+- [Startup recruiting](https://www.think5.ai/recruitment): embedded talent team on a flat monthly retainer, with a founder-calibrated rubric and offer support
+
+## Optional
+- [Research](https://www.think5.ai/research): Think5 research topics on AI recruitment and vetting, human data quality and evaluation frameworks
+- [Candidate and client sign-up](https://www.think5.ai/auth/signup): create a Think5 account
