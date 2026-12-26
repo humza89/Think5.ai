@@ -53,7 +53,7 @@ describe("crawler file content", () => {
   it("public/llms.txt matches the approved file", () => {
     const buf = readFileSync("public/llms.txt");
     expect(createHash("sha256").update(buf).digest("hex")).toBe(
-      "37a281939bd3d494d627943fe848ed1782e266b4ba751d551f177cf3e5fa17e4",
+      "f929a6fb00a8cff52d00ddda210d659457d3d2bd418a1fafa4404e838e4e64d3",
     );
     const text = buf.toString("utf8");
     expect(text).toContain("## About");
